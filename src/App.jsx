@@ -4,6 +4,7 @@ import { ShieldCheck, Plus, FolderDown } from 'lucide-react'
 import MeetingForm from './components/MeetingForm'
 import ResultTabs from './components/ResultTabs'
 import GeminiStatus from './components/GeminiStatus'
+import ThemeToggle from './components/ThemeToggle'
 import { useGeminiStatus } from './hooks/useGeminiStatus'
 import { keyFailures, useGeminiLink } from './hooks/useGeminiLink'
 
@@ -125,11 +126,14 @@ export default function App() {
     </dialog>
     <a className="skip" href="#notes" onClick={event => { event.preventDefault(); document.getElementById('notes')?.focus() }}>Pular para as notas</a>
     <header><div className="wrap row">
-      <strong className="brand"><img src="/favicon.svg" width="38" alt="" />CenaNotes</strong>
-      {mode === 'local' ? <span className="local"><ShieldCheck size={16} aria-hidden="true"/><span className="wide">Processamento local</span><span className="narrow">Local</span></span> :
-        <GeminiStatus status={status} link={link} sessionKey={sessionKey} onKey={changeKey} errorCode={errorCode}
-          open={keyOpen} setOpen={setKeyOpen} onRecheck={recheck} onClear={clear}
-          onTested={result => result.ok ? markOk('test') : markBad(result.error, result.code, 'test')}/>}
+      <strong className="brand"><img src="/favicon.svg" width="38" alt="" /><span className="brand-name">CenaNotes</span></strong>
+      <div className="tools">
+        <ThemeToggle/>
+        {mode === 'local' ? <span className="local"><ShieldCheck size={16} aria-hidden="true"/><span className="wide">Processamento local</span><span className="narrow">Local</span></span> :
+          <GeminiStatus status={status} link={link} sessionKey={sessionKey} onKey={changeKey} errorCode={errorCode}
+            open={keyOpen} setOpen={setKeyOpen} onRecheck={recheck} onClear={clear}
+            onTested={result => result.ok ? markOk('test') : markBad(result.error, result.code, 'test')}/>}
+      </div>
     </div></header>
     <main className="wrap" id="conteudo">
       <div className="row heading">

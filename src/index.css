@@ -1,10 +1,69 @@
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
-  --green: #184e3a;
-  --border: #dae4de;
+  color-scheme: light;
+  --bg: #f5f8f6;
+  --surface: #ffffff;
+  --text: #172f25;
   --muted: #62736c;
-  background: #f5f8f6;
-  color: #172f25;
+  --border: #dae4de;
+  --input-border: #d2ddd6;
+  --green: #184e3a;
+  --primary: #184e3a;
+  --primary-hover: #103b2b;
+  --on-primary: #ffffff;
+  --soft: #edf7ef;
+  --subtle: #f1f5f2;
+  --danger: #992e25;
+  --danger-bg: #fdf3f1;
+  --danger-border: #e8c4be;
+  --warn: #6b4a00;
+  --warn-bg: #fff6e0;
+  --warn-border: #efd9a0;
+  --ok-text: #14502f;
+  --ok-border: #bfe0c8;
+  --art-line: #9bbfac;
+  --art-shadow: #c5e3cd;
+  --art-bar: #bed8c8;
+  --focus: #69ae90;
+  --shadow-soft: #173c2606;
+  --shadow: #173c2626;
+  --shadow-strong: #102a2333;
+  --backdrop: #102a2366;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Tema escuro: escolhido no botão ou, em "Sistema", seguindo o aparelho. */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0e1613;
+  --surface: #16211c;
+  --text: #e4ede8;
+  --muted: #a3b5ac;
+  --border: #2b3c34;
+  --input-border: #3a4f45;
+  --green: #86d8ae;
+  --primary: #1f6b4b;
+  --primary-hover: #25805a;
+  --on-primary: #ffffff;
+  --soft: #1b3128;
+  --subtle: #1d2a24;
+  --danger: #ffa59a;
+  --danger-bg: #3a1e1b;
+  --danger-border: #6e332b;
+  --warn: #f3c975;
+  --warn-bg: #322810;
+  --warn-border: #6a5520;
+  --ok-text: #a9e8c6;
+  --ok-border: #2f5a45;
+  --art-line: #4d7463;
+  --art-shadow: #284a3b;
+  --art-bar: #3c5a4c;
+  --focus: #7fcaa5;
+  --shadow-soft: #00000026;
+  --shadow: #00000066;
+  --shadow-strong: #00000099;
+  --backdrop: #000000aa;
 }
 * { box-sizing: border-box }
 body, h1, h2, h3, p { margin: 0 }
@@ -12,6 +71,6 @@ button, input, select, textarea { font: inherit; color: inherit }
 button { cursor: pointer; border: 0; background: none; padding: 0; font-weight: 600 }
 button, h2, .brand, .local { display: flex; align-items: center; gap: 8px }
 button:disabled { cursor: default; opacity: .73 }
-:focus-visible { outline: 3px solid #69ae90; outline-offset: 2px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
 p, small { color: var(--muted); line-height: 1.6 }
 svg { flex-shrink: 0 }
