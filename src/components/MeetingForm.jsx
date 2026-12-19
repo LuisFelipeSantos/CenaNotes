@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, NotebookPen, FileInput, Building2 } from 'lucide-react'
 
-export default function MeetingForm({ keyMissing, onOpenKey, template, setTemplate, include, setInclude, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
+export default function MeetingForm({ demo, keyMissing, onOpenKey, template, setTemplate, include, setInclude, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
 
   const [notice, setNotice] = useState('')
 
@@ -31,10 +31,10 @@ export default function MeetingForm({ keyMissing, onOpenKey, template, setTempla
   }}>
     <fieldset disabled={busy} className="meeting-fields">
     <h2><NotebookPen/> Dados da reunião</h2>
-    <div className="tabs modes" role="group" aria-label="Modo de geração">
+    {!demo && <div className="tabs modes" role="group" aria-label="Modo de geração">
       <button type="button" aria-pressed={mode === 'local'} onClick={() => onMode('local')}>Local</button>
       <button type="button" aria-pressed={mode === 'gemini'} onClick={() => onMode('gemini')}>Gemini</button>
-    </div>
+    </div>}
     {keyMissing && <p className="key-hint" role="status">
       Falta a chave do Gemini. <button type="button" className="example" onClick={onOpenKey}>Informar chave</button>
     </p>}
@@ -54,7 +54,7 @@ export default function MeetingForm({ keyMissing, onOpenKey, template, setTempla
     </div>
     <textarea id="notes" name="notes" value={form.notes} onChange={update}
       placeholder={'Cole ou digite suas anotações aqui…\n\nObjetivo: …\nPendência: …\nPróximo passo: …'}/>
-    <div className="template">
+    {!demo && <div className="template">
       <label htmlFor="email-template">E-mail modelo (opcional)</label>
       <textarea id="email-template" value={template} maxLength={12000}
         placeholder="Cole um e-mail de exemplo sem dados pessoais. O Gemini poderá seguir o tom e a estrutura."
@@ -64,7 +64,7 @@ export default function MeetingForm({ keyMissing, onOpenKey, template, setTempla
         <button type="button" className="example" onClick={() => storeTemplate(true)}>Apagar modelo</button>
       </div>
       <small role="status">{notice || 'O modelo salvo fica disponível para quem usa este perfil do navegador.'}</small>
-    </div>
+    </div>}
     {mode === 'gemini' && template.trim() && <label className="share-template">
       <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)}/>
       Enviar também o e-mail modelo ao Gemini ao gerar

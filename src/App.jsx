@@ -10,6 +10,7 @@ import { keyFailures, useGeminiLink } from './hooks/useGeminiLink'
 
 import { generateMaterials } from './services/meetingService'
 import { downloadMeeting } from './services/downloadMeeting'
+import { demo, repository, version } from './config'
 import './App.css'
 
 const blank = { client: '', type: '', notes: '' }
@@ -126,7 +127,7 @@ export default function App() {
     </dialog>
     <a className="skip" href="#notes" onClick={event => { event.preventDefault(); document.getElementById('notes')?.focus() }}>Pular para as notas</a>
     <header><div className="wrap row">
-      <strong className="brand"><img src="/favicon.svg" width="38" alt="" /><span className="brand-name">CenaNotes</span></strong>
+      <strong className="brand"><img src={import.meta.env.BASE_URL + 'favicon.svg'} width="38" alt="" /><span className="brand-name">CenaNotes</span></strong>
       <div className="tools">
         <ThemeToggle/>
         {mode === 'local' ? <span className="local"><ShieldCheck size={16} aria-hidden="true"/><span className="wide">Processamento local</span><span className="narrow">Local</span></span> :
@@ -136,13 +137,16 @@ export default function App() {
       </div>
     </div></header>
     <main className="wrap" id="conteudo">
+      {demo && <p className="demo-note" role="note">
+        <b>Demonstração.</b> Tudo roda no seu navegador e nada é enviado. O modo Gemini funciona só quando o CenaNotes roda no seu computador. <a href={repository + '#como-usar-no-seu-computador'}>Veja como instalar</a>.
+      </p>}
       <div className="row heading">
         <h1>Assistente de reuniões</h1>
         <button className="action" disabled={busy} onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
       <div className="workspace">
-        <MeetingForm keyMissing={keyMissing} onOpenKey={() => { recheck(); setKeyOpen(true) }} template={template} setTemplate={setTemplate} include={include} setInclude={setInclude}
+        <MeetingForm demo={demo} keyMissing={keyMissing} onOpenKey={() => { recheck(); setKeyOpen(true) }} template={template} setTemplate={setTemplate} include={include} setInclude={setInclude}
           mode={mode} busy={busy} error={keyError ? '' : error} onMode={value => {
           setMode(value)
           setError('')
@@ -160,5 +164,10 @@ export default function App() {
         </ResultTabs>
       </div>
     </main>
+    <footer className="wrap footer">
+      <span>CenaNotes v{version}</span>
+      <a href={repository}>Código no GitHub</a>
+      <a href={repository + '/releases'}>Versões</a>
+    </footer>
   </>
 }

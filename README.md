@@ -1,43 +1,240 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="88" alt="Logotipo do CenaNotes">
+
 # CenaNotes
 
-Assistente de reuniões em React e Vite. Execute `npm ci` e `npm run dev`.
+**Transforme as anotações de qualquer reunião em resumo, checklist para o WhatsApp e e-mail de follow-up em segundos.**
 
-1. Use o exemplo ou digite uma anotação por linha. Identifique objetivos com “Objetivo:” e tarefas com “Pendência:” ou “Próximo passo:”.
-2. Gere os materiais. Em cada aba, use **Editar** e **Salvar alterações** para corrigir o texto sem consumir outra chamada ao Gemini. Cada aba é independente. Copie o resumo, copie a mensagem da aba Checklist para colar no WhatsApp e copie o e-mail com assunto e corpo. A cópia automática requer localhost ou HTTPS.
-3. Clique em **Baixar ZIP** e extraia a pasta com Materiais.txt (resumo), Checklist.txt (mensagem para WhatsApp) e Email.txt.
+[![CI](https://github.com/LuisFelipeSantos/CenaNotes/actions/workflows/ci.yml/badge.svg)](https://github.com/LuisFelipeSantos/CenaNotes/actions/workflows/ci.yml)
+[![Demonstração](https://github.com/LuisFelipeSantos/CenaNotes/actions/workflows/pages.yml/badge.svg)](https://luisfelipesantos.github.io/CenaNotes/)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-184e3a)](LICENSE)
 
-O ZIP inclui as últimas edições confirmadas em cada aba. Não há histórico de reuniões. Ao recarregar, os dados da tela se perdem. Alterações posteriores exigem um novo download.
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-f7df1e?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-5fa04e?logo=nodedotjs&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-API%20gratuita-8e75b2?logo=googlegemini&logoColor=white)
+![Playwright](https://img.shields.io/badge/testes-Playwright-2ead33?logo=playwright&logoColor=white)
+![WCAG 2.2 AA](https://img.shields.io/badge/acessibilidade-WCAG%202.2%20AA-184e3a)
 
-Para agrupar tarefas no e-mail, inicie cada linha com “Tarefa [nome]:” ou “Tarefa [equipe]:”. Use “Próxima reunião:” para a agenda e “Gravação:” para o link. O exemplo é fictício.
+### [▶ Experimente a demonstração online](https://luisfelipesantos.github.io/CenaNotes/)
 
-## Gemini opcional em localhost
+Roda inteira no navegador, sem cadastro. Nada do que você digita é enviado.
 
-Requer Node.js 22.12 ou superior. Inicie com `npm run dev`. O servidor Node do Vite atende a rota local `/api/generate`. Publicar apenas a pasta dist não instala esse backend.
+</div>
 
-1. No [Google AI Studio](https://aistudio.google.com/apikey), crie uma chave para um projeto **Free Tier** sem faturamento vinculado. O app não verifica o plano do Google. Usar uma chave paga pode gerar cobranças.
-2. No modo Gemini, o selo no canto superior direito mostra o estado da conexão (**sem chave**, **chave do arquivo**, **conectado**...). Clique nele para abrir o painel, que mostra qual das três formas de chave foi encontrada e qual está em uso, permite colar uma chave, **Testar conexão** com o Google e traz o passo a passo. O teste consulta apenas os dados do modelo: não envia suas notas e não gera texto. Informe a chave por **uma** destas formas (a ordem de prioridade é a mesma da lista):
-   - **Na tela, uso único:** cole a chave no campo do painel. O campo é oculto, a chave fica apenas na memória da página, vai somente ao servidor local e dele ao Google. Nada é gravado no computador ou no navegador, e ela some ao recarregar a página ou ao clicar em **Esquecer chave**.
-   - **Variável de ambiente:** defina `CENANOTES_GEMINI_API_KEY` antes de iniciar o servidor. No PowerShell: `$env:CENANOTES_GEMINI_API_KEY="sua-chave"` e depois `npm run dev`. O app ignora `GEMINI_API_KEY` do sistema, porque outras ferramentas usam esse nome e ele poderia conter uma chave paga.
-   - **Arquivo local:** no terminal, dentro da pasta do projeto, rode `npm run setup:gemini` e cole a chave. A digitação fica oculta. O comando cria `.cenanotes/gemini.env` na pasta do usuário (no Windows, `%USERPROFILE%\.cenanotes\gemini.env`), fora do repositório. Uma nova execução troca a chave e preserva as outras linhas. Também é possível criar o arquivo à mão com uma linha `GEMINI_API_KEY=` seguida da chave. Nunca compartilhe esse arquivo.
-   A chave passa a contar como **conectada** quando o teste dá certo ou quando uma geração com ela dá certo. Para a chave do arquivo ou da variável, o app lembra disso neste navegador, guardando apenas uma impressão curta e a hora (nunca a chave), e não pede teste de novo até a chave mudar. A chave colada na tela vale só na sessão e não é lembrada. Se o Google recusar a chave, o app esquece a confirmação. Falhas passageiras (sem internet, limite gratuito) não derrubam o estado conectado.
-3. Depois de informar a chave, use **Verificar novamente** no painel, sem reiniciar o servidor, e escolha **Gemini** com **Gerar Materiais**. Se a chave faltar ou o Google a recusar, o painel abre sozinho com a explicação. Outros avisos (limite gratuito atingido, modelo indisponível, região sem acesso, Gemini fora do ar, sem internet) aparecem no formulário. O servidor lê a chave a cada solicitação e usa Gemini 3.1 Flash-Lite. Ao atingir a cota, aguarde ou selecione Local. Não há troca automática de modelo.
-4. Cliente, tipo e notas são enviados ao Google apenas no modo Gemini. Use o exemplo fictício. Não envie dados pessoais, sensíveis ou confidenciais aos [serviços gratuitos](https://ai.google.dev/gemini-api/terms). Revise a resposta antes de usar.
+![Tela principal do CenaNotes com o exemplo fictício: notas à esquerda e resumo gerado à direita](docs/imagens/tela-principal.png)
 
-Nunca use o prefixo `VITE_` em chaves, pois ele as expõe ao navegador.
+| Celular | Tema escuro | E-mail gerado |
+| --- | --- | --- |
+| ![CenaNotes no celular](docs/imagens/celular.png) | ![CenaNotes no tema escuro, aba Checklist](docs/imagens/tema-escuro.png) | ![Aba E-mail com o follow-up gerado](docs/imagens/email.png) |
 
+## Sumário
 
-## E-mail modelo
+[Problema](#o-problema) · [Funcionalidades](#funcionalidades) · [Tecnologias](#tecnologias) · [Arquitetura](#arquitetura) · [Instalação](#como-usar-no-seu-computador) · [Gemini](#como-configurar-o-gemini) · [Uso](#como-utilizar) · [Segurança](#segurança-e-privacidade) · [Pastas](#estrutura-de-pastas) · [Aprendizados](#aprendizados) · [Roadmap](#roadmap) · [Licença](#licença) · [Autor](#autor)
 
-Cole um exemplo anonimizado e clique em **Salvar modelo** para guardá-lo no localStorage deste perfil e endereço do navegador. **Apagar modelo** remove o exemplo salvo. Qualquer pessoa com acesso ao perfil pode lê-lo.
+## O problema
 
-Em Gemini, marque a opção de envio para usar o texto atual como referência de estilo. Ao gerar, o servidor encaminha o exemplo ao Google junto com as notas. Salvar o modelo não envia dados. O modo local não usa o exemplo. Revise a mensagem antes de compartilhar.
+Depois de cada reunião, alguém precisa transformar anotações soltas em comunicação clara: um resumo do que foi decidido, a lista de quem faz o quê e um e-mail para o cliente. Feito à mão, isso toma tempo, as pendências se perdem entre mensagens e cada pessoa escreve de um jeito.
 
-## Testes
+O CenaNotes padroniza esse pós-reunião. Você cola as notas como saíram e recebe três materiais revisáveis, prontos para copiar ou baixar. Sem conta, sem banco de dados e, no modo Local, sem enviar nada para fora do seu computador.
 
-Nenhum teste usa a chave do Gemini nem chama o Google.
+## Funcionalidades
 
-- `npm test`: testes rápidos das regras (leitura das notas, e-mail, checklist, ZIP, servidor local e chaves).
-- `npm run test:e2e`: abre o app num navegador de verdade e testa gerar, editar, copiar, baixar o ZIP, o painel do Gemini com respostas simuladas, o tema, sete tamanhos de tela e acessibilidade (WCAG 2.2 AA). Na primeira vez, instale o navegador com `npx playwright install chromium`. Feche o `npm run dev` antes, pois o Vite aceita só um servidor por projeto.
-- `npm run lint` e `npm run build`: revisão do código e versão de produção.
+- **Leitura das notas**, uma anotação por linha: objetivo, pontos discutidos, pendências por responsável, próxima reunião e link da gravação.
+- **Três materiais**: resumo, mensagem de pendências no formato do WhatsApp e e-mail com assunto e corpo.
+- **Edição antes de usar**: cada aba tem **Editar** e **Copiar**. A correção vale só para a aba escolhida.
+- **Download em ZIP** com `Materiais.txt`, `Checklist.txt` e `Email.txt`, já com as correções.
+- **Dois modos de geração**:
+  - **Local**: regras simples no navegador. Nada sai do computador.
+  - **Gemini** (opcional): IA gratuita do Google para textos mais naturais, com painel de conexão, três formas de informar a chave e erros explicados.
+- **E-mail modelo** (modo Gemini): um exemplo seu para a IA seguir o tom e a estrutura.
+- **Celular, tablet e computador**, de 320 px a 2560 px, com **tema escuro** opcional.
+- **Acessível**: teclado, leitor de tela e contraste conforme a WCAG 2.2 AA, verificados automaticamente.
 
-A cada push e pull request, o GitHub Actions roda lint, testes e build no Node 22.12 e 24, e os testes no navegador. O resultado aparece na aba **Actions** do repositório e ao lado de cada commit. Se os testes no navegador falharem, o relatório fica disponível para download por 7 dias.
+## Tecnologias
+
+| Camada | Tecnologia | Para quê |
+| --- | --- | --- |
+| Interface | [React 19](https://react.dev/) + CSS puro | Telas, estado e tema com variáveis CSS |
+| Build e servidor local | [Vite 8](https://vite.dev/) | Desenvolvimento, build e rota local `/api/generate` |
+| Backend local | [Node.js](https://nodejs.org/) 22.12+ | Conversa com o Gemini sem expor a chave ao navegador |
+| IA (opcional) | [Gemini API](https://ai.google.dev/) (Gemini 3.1 Flash-Lite, plano gratuito) | Resumo, checklist e e-mail com saída em JSON validada |
+| ZIP | [fflate](https://github.com/101arrowz/fflate) | Monta o ZIP no próprio navegador |
+| Ícones | [Lucide](https://lucide.dev/) | Ícones da interface |
+| Qualidade | [oxlint](https://oxc.rs/), `node:test`, [Playwright](https://playwright.dev/), [axe-core](https://github.com/dequelabs/axe-core) | Revisão do código, testes e acessibilidade |
+| Automação | GitHub Actions + GitHub Pages | CI, demonstração online e versões |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  U([Pessoa]) --> UI["Interface React<br/>notas, abas, edição, ZIP"]
+  UI -->|modo Local| P["meetingParser<br/>regras no navegador"]
+  UI -->|modo Gemini| S["Servidor local Node<br/>/api/generate"]
+  S --> K{"Chave<br/>1. colada na tela<br/>2. variável de ambiente<br/>3. ~/.cenanotes/gemini.env"}
+  S -->|HTTPS| G[(Gemini API<br/>plano gratuito)]
+  G -->|JSON validado| S
+  P --> M["Materiais<br/>resumo, checklist, e-mail"]
+  S --> M
+  M --> UI
+  UI --> Z[["ZIP com 3 arquivos .txt"]]
+```
+
+- **O navegador nunca vê a chave salva.** A chave do arquivo ou da variável é lida só pelo servidor local, a cada pedido. A tela recebe apenas se existe uma chave e uma impressão curta dela, que não permite recuperá-la.
+- **O servidor só aceita pedidos do próprio computador** (`localhost`, mesma origem, JSON) e nunca registra chaves, notas ou respostas.
+- **A resposta do Gemini é validada** contra um formato fixo antes de aparecer. Links de gravação só são aceitos se estiverem nas notas originais.
+- **A demonstração online** é só a interface (`npm run build:demo`), sem servidor: o modo Gemini fica fora dela.
+
+## Como usar no seu computador
+
+Precisa do [Node.js](https://nodejs.org/) 22.12 ou mais novo e do [Git](https://git-scm.com/).
+
+```bash
+git clone https://github.com/LuisFelipeSantos/CenaNotes.git
+cd CenaNotes
+npm ci
+npm run dev
+```
+
+Abra o endereço que aparecer no terminal (normalmente `http://localhost:5173`).
+
+> **Windows / PowerShell**: se aparecer "a execução de scripts foi desabilitada", use `npm.cmd` no lugar de `npm` (por exemplo `npm.cmd ci`) ou rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+## Como configurar o Gemini
+
+O Gemini é opcional. O modo Local funciona sem nada disso.
+
+![Painel de conexão do Gemini mostrando as três formas de informar a chave](docs/imagens/painel-gemini.png)
+
+1. No [Google AI Studio](https://aistudio.google.com/apikey), crie uma chave num projeto **Free Tier**, sem faturamento. O app não consegue verificar o plano do Google: uma chave paga pode gerar cobranças.
+2. Com o app aberto, escolha **Gemini**. O selo no canto superior direito mostra o estado (**sem chave**, **chave do arquivo**, **conectado**...). Clique nele para abrir o painel com o passo a passo.
+3. Informe a chave por **uma** destas formas. Se houver mais de uma, vale a primeira:
+   - **Colar no painel (uso único)**: o campo é oculto e a chave fica só na memória da página. Ela some ao recarregar ou ao clicar em **Esquecer chave**.
+   - **Variável de ambiente**: antes de iniciar, defina `CENANOTES_GEMINI_API_KEY`. No PowerShell: `$env:CENANOTES_GEMINI_API_KEY="sua-chave"` e depois `npm run dev`.
+   - **Arquivo local (fica guardada)**: rode `npm run setup:gemini` e cole a chave (a digitação fica oculta). O comando cria `%USERPROFILE%\.cenanotes\gemini.env` no Windows, ou `~/.cenanotes/gemini.env` no macOS e Linux, fora do projeto. Também dá para criar o arquivo à mão com a linha `GEMINI_API_KEY=sua-chave`.
+4. Clique em **Verificar novamente** (não precisa reiniciar) e em **Testar conexão**, ou simplesmente gere os materiais. Quando o teste ou uma geração dá certo, o selo mostra **conectado** e o app lembra disso até a chave mudar.
+
+Se a chave faltar ou for recusada, o painel abre sozinho com a explicação. Limite gratuito atingido, região sem acesso, modelo indisponível, Gemini fora do ar e falta de internet aparecem no formulário, sempre dizendo o que fazer.
+
+## Como utilizar
+
+1. Preencha **Cliente** e, se quiser, **Tipo de reunião**.
+2. Cole as notas, uma anotação por linha, ou clique em **Usar exemplo**.
+3. Escolha **Local** ou **Gemini** e clique em **Gerar Materiais**.
+4. Revise as abas **Resumo**, **Checklist** e **E-mail**. Use **Editar** para corrigir e **Copiar** para colar onde precisar.
+5. Clique em **Baixar ZIP** para guardar os três arquivos.
+
+Estes começos de linha são reconhecidos, com ou sem acento:
+
+| Escreva | Vai para |
+| --- | --- |
+| `Objetivo: ...` | Objetivo da reunião |
+| `Tarefa [Cliente]: ...` ou `Tarefa [Ana]: ...` | Pendências agrupadas por equipe ou pessoa |
+| `Pendência: ...`, `Ação: ...` ou `Próximo passo: ...` | Pendências sem responsável definido |
+| `Próxima reunião: ...` ou `Próxima call: ...` | Agenda da próxima reunião |
+| `Gravação: https://...` | Link da gravação |
+| `Destinatários: Ana e Rui` | Saudação do e-mail |
+| `Data: 11/12` | Data citada no e-mail |
+| Qualquer outra linha | Pontos da reunião |
+
+```text
+Objetivo: Preparar a equipe para os primeiros pedidos.
+Configuramos os perfis de acesso e revisamos as tabelas de preço.
+Tarefa [Cliente]: Validar as condições de pagamento até sexta-feira.
+Tarefa [Suporte]: Enviar o link do aplicativo e os vídeos de treinamento.
+Próxima call: Sexta-feira, às 10h, para lançar um pedido de teste.
+Gravação: https://example.com/gravacao
+```
+
+**E-mail modelo** (modo Gemini): cole um e-mail de exemplo anonimizado para a IA seguir o tom e a estrutura. **Salvar modelo** guarda o texto neste navegador. Ele só é enviado ao Google se você marcar a opção de envio ao gerar.
+
+**Tema**: o app abre sempre no claro. A lua, no cabeçalho, muda para o escuro e o navegador lembra a escolha.
+
+## Segurança e privacidade
+
+- **Modo Local**: as notas não saem do navegador. Não há conta, banco de dados, rastreamento nem histórico. Ao recarregar a página, tudo some. O que você quiser guardar fica no ZIP.
+- **Modo Gemini**: cliente, tipo e notas (e o e-mail modelo, se você marcar) são enviados ao Google. No plano gratuito, o Google usa o que é enviado e as respostas para melhorar os próprios produtos, e revisores humanos podem ler esse conteúdo ([termos](https://ai.google.dev/gemini-api/terms)). **Use só dados fictícios ou anonimizados**, nunca informações pessoais, sensíveis ou confidenciais, e revise sempre a resposta.
+- **Chave do Gemini**:
+  - nunca vai para o repositório: o arquivo fica na sua pasta de usuário, e o `.gitignore` bloqueia arquivos `.env`;
+  - nunca chega ao navegador quando salva em arquivo ou variável;
+  - colada na tela, fica só na memória da página e não é gravada;
+  - o app ignora a variável genérica `GEMINI_API_KEY`, que outras ferramentas usam e poderia ser de uma chave paga;
+  - nunca use o prefixo `VITE_` em chaves: ele as expõe ao navegador.
+- **No navegador** ficam guardados apenas: o e-mail modelo (se você salvar), a escolha de tema e a confirmação de que uma chave funcionou (uma impressão curta e a hora, nunca a chave).
+- **Testes e automações** não usam chaves e nunca chamam o Google: o Gemini é testado com respostas simuladas.
+
+Encontrou um problema de segurança? Abra uma [issue](https://github.com/LuisFelipeSantos/CenaNotes/issues) sem incluir dados sensíveis.
+
+## Estrutura de pastas
+
+```text
+CenaNotes/
+├── .github/workflows/   CI, demonstração (GitHub Pages) e versões
+├── api/                 servidor local do Gemini, chaves e testes
+├── docs/imagens/        capturas de tela do README
+├── e2e/                 testes no navegador (Playwright + axe)
+├── public/              logotipo
+├── scripts/             npm run setup:gemini
+├── src/
+│   ├── components/      telas: formulário, abas, painel do Gemini, tema
+│   ├── data/            exemplo fictício
+│   ├── hooks/           estado do Gemini e do tema
+│   ├── services/        geração e download do ZIP
+│   └── utils/           leitura das notas, e-mail e checklist
+└── tests/unit/          testes rápidos
+```
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | App com o servidor local do Gemini |
+| `npm test` | Testes rápidos: leitura das notas, e-mail, checklist, ZIP, servidor e chaves |
+| `npm run test:e2e` | Testes num navegador de verdade: fluxo completo, Gemini simulado, tema, 7 tamanhos de tela e acessibilidade. Na primeira vez, rode `npx playwright install chromium` e feche o `npm run dev` antes |
+| `npm run lint` | Revisão do código |
+| `npm run build` | Versão de produção em `dist` |
+| `npm run build:demo` | Site de demonstração, só com o modo Local |
+| `npm run setup:gemini` | Guarda a chave do Gemini fora do projeto |
+
+**Automação no GitHub**: o **CI** roda lint, testes e build no Node 22.12 e 24, e os testes no navegador, a cada push e pull request. A **Demonstração** gera o site, testa no navegador e publica no GitHub Pages a cada push na `main`. A **Versão** cria o lançamento no GitHub ao enviar uma tag `vX.Y.Z`, usando o [CHANGELOG](CHANGELOG.md). Nenhum workflow usa segredos.
+
+## Aprendizados
+
+<!-- Rascunho: ajuste com a sua experiência e a sua voz. -->
+
+- **Privacidade por padrão.** O modo Local resolve o problema sem enviar nada. A IA entrou como opção, com avisos claros sobre o que é enviado.
+- **Chave de API fora do navegador.** Um servidor local pequeno lê a chave a cada pedido, aceita só chamadas do próprio computador e devolve ao navegador apenas o necessário. Também aprendi a ignorar a variável genérica `GEMINI_API_KEY` para não usar uma chave paga por engano.
+- **Não confiar na resposta da IA.** Pedir JSON com formato fixo, validar antes de mostrar e descartar links que não estavam nas notas evita textos inventados.
+- **Erros que ensinam.** Trocar "Erro 400" por "O Google recusou a chave, crie outra no AI Studio" mudou a experiência de quem não é técnico.
+- **Simples vence completo.** Um botão de tema com "Sistema / Claro / Escuro" escrito confundia. Um ícone de lua e sol resolveu.
+- **Testes encontram o que a gente não vê.** Os testes automatizados acharam um defeito real: "Gravacao" e "Proxima reuniao" sem acento não eram reconhecidos.
+- **Acessibilidade e responsividade se medem.** Ferramentas como o axe e testes em sete tamanhos de tela transformam "parece bom" em verificação objetiva.
+- **Automação dá confiança para mudar.** Com o GitHub Actions, cada push passa por lint, testes e build antes de virar problema.
+
+## Roadmap
+
+- [x] Gerar resumo, checklist e e-mail a partir das notas
+- [x] Download em ZIP e checklist no formato do WhatsApp
+- [x] Modo Gemini opcional com servidor local e chave protegida
+- [x] Edição e cópia de cada material
+- [x] Painel de conexão do Gemini com três formas de chave
+- [x] Responsividade, acessibilidade e tema escuro
+- [x] Testes automatizados e GitHub Actions
+- [x] Demonstração online e versões no GitHub
+- [ ] Separar melhor assunto e corpo no e-mail gerado pelo Gemini
+- [ ] Testar no Safari e no Firefox
+- [ ] Personalização para equipes: modelos e regras próprios de cada uso
+- [ ] Em estudo: comparar o Gemini gratuito com uma IA que rode no próprio computador
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE). Você pode usar, copiar, modificar e distribuir, inclusive para fins comerciais, desde que mantenha o aviso de copyright e da licença.
+
+## Autor
+
+Feito por **Luis Felipe Santos**
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-luis--felipesantos-0a66c2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/luis-felipesantos/)
+[![GitHub](https://img.shields.io/badge/GitHub-LuisFelipeSantos-181717?logo=github&logoColor=white)](https://github.com/LuisFelipeSantos)
+
+Sugestões e problemas são bem-vindos nas [issues](https://github.com/LuisFelipeSantos/CenaNotes/issues).

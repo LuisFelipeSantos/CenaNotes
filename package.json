@@ -1,7 +1,15 @@
 {
   "name": "cenanotes",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Transforma anotações de reuniões em resumo, checklist para WhatsApp e e-mail de follow-up.",
+  "license": "MIT",
+  "author": "Luis Felipe Santos",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuisFelipeSantos/CenaNotes.git"
+  },
+  "homepage": "https://luisfelipesantos.github.io/CenaNotes/",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -13,7 +21,8 @@
     "preview": "vite preview",
     "setup:gemini": "node scripts/setup-gemini.js",
     "test": "node --test \"api/*.test.js\" \"tests/unit/*.test.js\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:demo": "vite build --mode demo"
   },
   "dependencies": {
     "fflate": "^0.8.4",

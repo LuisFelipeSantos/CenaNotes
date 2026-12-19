@@ -1,0 +1,63 @@
+# Publica a demonstração do CenaNotes no GitHub Pages a cada push na main.
+# A demonstração tem só o modo Local: não há servidor nem chave do Gemini na internet.
+# Antes de publicar, testa o site gerado num navegador. Se o teste falhar, nada é publicado.
+name: Demonstração
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+
+jobs:
+  gerar:
+    name: Gerar e testar a demonstração
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Gerar o site
+        run: npm run build:demo
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Testar o site como arquivos estáticos
+        run: |
+          npx playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/site"
+          cp -r dist "$RUNNER_TEMP/site/${{ github.event.repository.name }}"
+          python3 -m http.server 5170 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          DEMO_URL="http://127.0.0.1:5170/${{ github.event.repository.name }}/" npx playwright test e2e/demo.spec.js
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: gerar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
