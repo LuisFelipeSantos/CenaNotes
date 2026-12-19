@@ -23,27 +23,12 @@ function downloadZip(folder, files) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000)
 }
 
-export async function saveMeeting(materials, done, zip = false) {
+export function downloadMeeting(materials, done) {
   const date = new Date()
   const day = date.toLocaleDateString('sv-SE')
   const time = date.toTimeString().slice(0, 8).replaceAll(':', '-')
   const title = materials.subject.replace(/[<>:"/\\|?*]/g, '-').slice(0, 80).trim()
   const id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16)
   const folder = [day, title, time, id].join(' - ')
-  const files = documents(materials, done)
-
-  if (zip || !window.showDirectoryPicker) {
-    downloadZip(folder, files)
-    return 'Download solicitado. Extraia o ZIP para acessar a pasta da reunião.'
-  }
-
-  const parent = await window.showDirectoryPicker({ mode: 'readwrite' })
-  const directory = await parent.getDirectoryHandle(folder, { create: true })
-  for (const [name, text] of Object.entries(files)) {
-    const file = await directory.getFileHandle(name, { create: true })
-    const writer = await file.createWritable()
-    await writer.write(text)
-    await writer.close()
-  }
-  return 'Três documentos salvos em ' + parent.name + '/' + folder
+  downloadZip(folder, documents(materials, done))
 }

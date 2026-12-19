@@ -4,7 +4,7 @@ import { ShieldCheck, Plus, FolderDown } from 'lucide-react'
 import MeetingForm from './components/MeetingForm'
 import ResultTabs from './components/ResultTabs'
 import { generateMaterials } from './services/meetingService'
-import { saveMeeting } from './services/saveMeeting'
+import { downloadMeeting } from './services/downloadMeeting'
 import './App.css'
 
 const blank = { client: '', type: '', notes: '' }
@@ -16,7 +16,6 @@ export default function App() {
   const [meeting, setMeeting] = useState(null)
   const [done, setDone] = useState([])
   const [tab, setTab] = useState('Resumo')
-  const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const changed = meeting && Object.keys(form).some(key => form[key] !== meeting.form[key])
 
@@ -53,23 +52,19 @@ export default function App() {
     setTab('Resumo')
   }
 
-  async function save(zip) {
-    setSaving(true)
+  function download() {
     try {
-      setMessage(await saveMeeting(meeting.materials, done, zip))
-    } catch (error) {
-      if (error.name === 'AbortError') setMessage('Salvamento cancelado. Seus dados continuam na tela.')
-      else if (zip) setMessage('Não foi possível baixar o ZIP. Confira as permissões de download.')
-      else setMessage('Não foi possível gravar nessa pasta. Escolha uma subpasta com permissão de escrita ou clique em “Baixar ZIP”.')
-    } finally {
-      setSaving(false)
+      downloadMeeting(meeting.materials, done)
+      setMessage('Download solicitado. Extraia o ZIP para acessar os três documentos.')
+    } catch {
+      setMessage('Não foi possível baixar o ZIP. Confira as permissões de download.')
     }
   }
 
   return <>
     <dialog ref={dialog} aria-labelledby="confirm-title" aria-describedby="confirm-text">
       <h2 id="confirm-title">{useExample ? 'Usar dados de exemplo?' : 'Iniciar nova reunião?'}</h2>
-      <p id="confirm-text">As notas e os materiais atuais serão removidos da tela. Os arquivos já salvos continuarão na pasta.</p>
+      <p id="confirm-text">As notas e os materiais atuais serão removidos da tela. Os arquivos já baixados serão mantidos.</p>
       <div className="buttons">
         <button className="action" onClick={() => dialog.current.close()}>Cancelar</button>
         <button className="action primary" onClick={reset}>{useExample ? 'Usar exemplo' : 'Iniciar nova reunião'}</button>
@@ -82,24 +77,19 @@ export default function App() {
     <main className="wrap">
       <div className="row heading">
         <h1>Assistente de reuniões</h1>
-        <button className="action" disabled={saving} onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
+        <button className="action" onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
-      <div className="workspace" inert={saving}>
+      <div className="workspace">
         <MeetingForm form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
         <ResultTabs materials={meeting?.materials} done={done} onToggle={toggle}
           tab={tab} onSelect={setTab}>
           {meeting && <div className="export">
-            <div className="buttons">
-            <button className="action primary" disabled={changed || saving} onClick={() => save(false)}>
-              <FolderDown size={17}/>{saving ? 'Salvando…' : 'Salvar reunião'}
+            <button className="action primary" disabled={changed} onClick={download}>
+              <FolderDown size={17}/>Baixar ZIP
             </button>
-            {window.showDirectoryPicker && <button className="action" disabled={changed || saving}
-              onClick={() => save(true)}>Baixar ZIP</button>}
-            </div>
-            <small role="status">{changed ? 'As notas ou os dados mudaram. Gere os materiais novamente antes de salvar.' :
-              message || (window.showDirectoryPicker ? 'Escolha onde criar a pasta ou baixe os três documentos em ZIP.' :
-                'Neste navegador, a pasta será baixada como ZIP. Extraia o arquivo para abrir os documentos.')}</small>
+            <small role="status">{changed ? 'Gere os materiais novamente para baixar as alterações.' :
+              message || 'O ZIP contém o resumo, o checklist e o e-mail.'}</small>
           </div>}
         </ResultTabs>
       </div>
