@@ -3,6 +3,16 @@
 Todas as mudanças importantes do CenaNotes ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- O modo Local lê o rascunho de "Anotações do Gemini" do Google Meet, em português ou inglês, sem usar IA: objetivo, pontos, decisões, pendências por pessoa sem repetir as não atribuídas, compromissos citados nos detalhes, próxima reunião e data.
+- Aviso na tela quando o rascunho do Meet é reconhecido.
+- Decisões do rascunho reescritas como "Ficou combinado..." e "Ficou decidido...", sem narrar quem disse.
+- Prazos das pendências e da próxima reunião viram datas (por exemplo "até ter, 17/11"), calculadas a partir da data da reunião.
+- Checklist do WhatsApp com versões curtas das pendências; o e-mail corta frases longas na ideia principal e o Resumo mantém o texto completo.
+- Notas simples aceitam `Decisão:` e `Combinado:` e ignoram marcas de tempo como `(00:12:30)`.
+
 ## [1.0.0] - 2026-12-19
 
 Primeira versão pública.

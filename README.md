@@ -42,7 +42,8 @@ O CenaNotes padroniza esse pós-reunião. Você cola as notas como saíram e rec
 
 ## Funcionalidades
 
-- **Leitura das notas**, uma anotação por linha: objetivo, pontos discutidos, pendências por responsável, próxima reunião e link da gravação.
+- **Lê o rascunho de anotações do Google Meet** (as "Anotações do Gemini", em português ou inglês) **sem usar IA**: tira objetivo, pontos, decisões (reescritas como "Ficou combinado..."), pendências por pessoa com prazo em data (sem repetir as "Unassigned"), compromissos citados nos detalhes e a próxima reunião, e descarta marcas de tempo e rodapé. O checklist sai curto para o WhatsApp e o e-mail corta frases longas.
+- **Também lê notas simples**, uma anotação por linha: objetivo, pontos discutidos, decisões, pendências por responsável, próxima reunião e link da gravação.
 - **Três materiais**: resumo, mensagem de pendências no formato do WhatsApp e e-mail com assunto e corpo.
 - **Edição antes de usar**: cada aba tem **Editar** e **Copiar**. A correção vale só para a aba escolhida.
 - **Download em ZIP** com `Materiais.txt`, `Checklist.txt` e `Email.txt`, já com as correções.
@@ -121,18 +122,21 @@ Se a chave faltar ou for recusada, o painel abre sozinho com a explicação. Lim
 ## Como utilizar
 
 1. Preencha **Cliente** e, se quiser, **Tipo de reunião**.
-2. Cole as notas, uma anotação por linha, ou clique em **Usar exemplo**.
+2. Cole o rascunho de anotações do Google Meet como ele vem (Resumo, Próximas etapas e Detalhes) ou as suas notas, uma por linha. Também dá para clicar em **Usar exemplo**.
 3. Escolha **Local** ou **Gemini** e clique em **Gerar Materiais**.
 4. Revise as abas **Resumo**, **Checklist** e **E-mail**. Use **Editar** para corrigir e **Copiar** para colar onde precisar.
 5. Clique em **Baixar ZIP** para guardar os três arquivos.
 
-Estes começos de linha são reconhecidos, com ou sem acento:
+**Rascunho do Google Meet**: copie o documento "Anotações do Gemini" inteiro e cole nas notas. O modo Local reconhece o formato sozinho e avisa na tela. Os campos Cliente e Tipo, se preenchidos, têm prioridade sobre o título do rascunho. O texto é montado por regras, sem IA: confira pendências e decisões antes de enviar.
+
+**Notas simples**: estes começos de linha são reconhecidos, com ou sem acento:
 
 | Escreva | Vai para |
 | --- | --- |
 | `Objetivo: ...` | Objetivo da reunião |
 | `Tarefa [Cliente]: ...` ou `Tarefa [Ana]: ...` | Pendências agrupadas por equipe ou pessoa |
 | `Pendência: ...`, `Ação: ...` ou `Próximo passo: ...` | Pendências sem responsável definido |
+| `Decisão: ...` ou `Combinado: ...` | Decisões |
 | `Próxima reunião: ...` ou `Próxima call: ...` | Agenda da próxima reunião |
 | `Gravação: https://...` | Link da gravação |
 | `Destinatários: Ana e Rui` | Saudação do e-mail |
@@ -154,7 +158,7 @@ Gravação: https://example.com/gravacao
 
 ## Segurança e privacidade
 
-- **Modo Local**: as notas não saem do navegador. Não há conta, banco de dados, rastreamento nem histórico. Ao recarregar a página, tudo some. O que você quiser guardar fica no ZIP.
+- **Modo Local**: as notas, inclusive o rascunho do Meet, não saem do navegador. Não há conta, banco de dados, rastreamento nem histórico. Ao recarregar a página, tudo some. O que você quiser guardar fica no ZIP.
 - **Modo Gemini**: cliente, tipo e notas (e o e-mail modelo, se você marcar) são enviados ao Google. No plano gratuito, o Google usa o que é enviado e as respostas para melhorar os próprios produtos, e revisores humanos podem ler esse conteúdo ([termos](https://ai.google.dev/gemini-api/terms)). **Use só dados fictícios ou anonimizados**, nunca informações pessoais, sensíveis ou confidenciais, e revise sempre a resposta.
 - **Chave do Gemini**:
   - nunca vai para o repositório: o arquivo fica na sua pasta de usuário, e o `.gitignore` bloqueia arquivos `.env`;
@@ -182,8 +186,8 @@ CenaNotes/
 │   ├── data/            exemplo fictício
 │   ├── hooks/           estado do Gemini e do tema
 │   ├── services/        geração e download do ZIP
-│   └── utils/           leitura das notas, e-mail e checklist
-└── tests/unit/          testes rápidos
+│   └── utils/           leitura das notas e do rascunho do Meet, e-mail e checklist
+└── tests/               testes rápidos e rascunhos fictícios do Meet
 ```
 
 | Comando | O que faz |

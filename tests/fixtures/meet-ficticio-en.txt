@@ -1,0 +1,16 @@
+Dec 3, 2026
+[Onboarding] Kickoff - Blue Lake Bakery
+Invited contact@example.com Jamie Lee
+
+Summary
+Initial catalog setup and order approval flow
+
+Catalog
+Products were imported from the ERP. Photos will be sent by the bakery team.
+
+Next steps
+[Unassigned] Send product photos: in high resolution for the catalog.
+[Jamie Lee] Send product photos: in high resolution before the next meeting, scheduled for Thursday, 10/12.
+
+Details
+Approval: Jamie Lee and Sam decided to require manager approval for orders above $500 (00:12:01).

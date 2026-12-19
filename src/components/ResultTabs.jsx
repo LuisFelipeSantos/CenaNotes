@@ -56,6 +56,7 @@ export default function ResultTabs({ materials, onSave, children, tab, onSelect,
     {children}
     {busy ? <p className="loading" role="status">Gerando materiais…</p> : !materials ? <EmptyState tab={tab}/> :
       <div className="output" aria-live="polite">
+        {materials.source === 'meet' && <p className="detected">Rascunho de anotações do Google Meet reconhecido. Confira as pendências e decisões antes de enviar.</p>}
         <CopyText key={tab} tab={tab} text={files[file]} label={label} onSave={onSave}>
           {tab === 'Resumo' && !materials.edits?.Resumo && <>
             <h3>{materials.subject}</h3>

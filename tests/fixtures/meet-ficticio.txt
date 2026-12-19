@@ -1,0 +1,34 @@
+dez. 3, 2026
+ [Implantação] R1 - Padaria Sol Nascente
+convidado contato@example.com marina@example.com Carlos Souza
+Anexos  [Implantação] R1 - Padaria Sol Nascente
+Registros da reunião Transcrição Gravação
+
+
+Resumo
+Configuração inicial do catálogo e definição do fluxo de aprovação de pedidos
+
+Catálogo e Produtos
+Os produtos foram importados do sistema de gestão e as fotos serão enviadas pela equipe da padaria. Produtos sem estoque podem ser vendidos sob encomenda.
+
+Pedidos e Aprovação
+A equipe concordou em exigir aprovação do gerente para pedidos acima de R$ 500. O primeiro pedido de teste será feito no próximo encontro.
+
+
+Próximas etapas
+[Unassigned] Enviar as fotos dos produtos: em boa resolução para o catálogo digital.
+[Marina Alves] Enviar as fotos dos produtos: em boa resolução até a próxima reunião, marcada para quinta-feira, dia 10.
+[Marina Alves] Revisar os preços: dos produtos sob encomenda antes de liberar o catálogo.
+[Paulo] Cadastrar os vendedores: com celular e e-mail para o primeiro acesso.
+[Unassigned] Definir o horário de corte: dos pedidos do dia seguinte.
+
+
+Detalhes
+Importação de Produtos: Carlos Souza mostrou que os produtos vieram do sistema de gestão com códigos e preços (00:03:12). As fotos ainda não estão disponíveis (00:05:40).
+Fluxo de Aprovação: Marina Alves e Paulo concordam em exigir aprovação do gerente para pedidos acima de R$ 500, permitindo orçamentos livres para os vendedores (00:12:01).
+Simulação: Carlos Souza sugeriu fazer o primeiro pedido de teste ao abrir a próxima reunião. Paulo manifestou concordância com a proposta (00:20:15).
+Encerramento: Carlos Souza comprometeu-se a enviar o resumo das pendências pelo WhatsApp de Marina Alves. Marina Alves confirmou o combinado, e todos finalizaram a reunião com agradecimentos (00:25:30).
+
+
+Revise as anotações do Gemini para checar se estão corretas. Confira dicas e saiba como o Gemini faz anotações
+Como está a qualidade de destas observações? Responda a uma breve pesquisa para nos dar seu feedback.

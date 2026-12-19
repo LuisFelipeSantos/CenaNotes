@@ -177,3 +177,4 @@ h2[tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4p
 .demo-note a, .footer a { color: var(--green); font-weight: 600 }
 .footer { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0 0 36px; font-size: 13px; color: var(--muted) }
 .footer a { min-height: 24px; display: inline-flex; align-items: center }
+.detected { margin: 0 0 14px; padding: 8px 12px; border-radius: 8px; background: var(--soft); color: var(--ok-text); font-size: 13px; white-space: normal }

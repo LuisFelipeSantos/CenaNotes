@@ -53,7 +53,7 @@ export default function MeetingForm({ demo, keyMissing, onOpenKey, template, set
       <button type="button" className="example" onClick={onExample}><FileInput size={15}/> Usar exemplo</button>
     </div>
     <textarea id="notes" name="notes" value={form.notes} onChange={update}
-      placeholder={'Cole ou digite suas anotações aqui…\n\nObjetivo: …\nPendência: …\nPróximo passo: …'}/>
+      placeholder={'Cole aqui o rascunho de anotações do Google Meet ou digite suas notas, uma por linha…\n\nObjetivo: …\nPendência: …\nPróximo passo: …'}/>
     {!demo && <div className="template">
       <label htmlFor="email-template">E-mail modelo (opcional)</label>
       <textarea id="email-template" value={template} maxLength={12000}
@@ -70,7 +70,7 @@ export default function MeetingForm({ demo, keyMissing, onOpenKey, template, set
       Enviar também o e-mail modelo ao Gemini ao gerar
     </label>}
     {mode === 'local' ?
-      <small>Use uma linha por tarefa com “Pendência:” ou “Tarefa [nome]:”.</small> :
+      <small>Aceita o rascunho do Gemini no Meet ou notas com “Pendência:”, “Tarefa [nome]:” e “Decisão:”.</small> :
       <small>Ao gerar, cliente, tipo e notas serão enviados ao Google. No plano gratuito, use apenas dados fictícios ou anonimizados, sem informações confidenciais.</small>}
     <button className="generate" disabled={!form.notes.trim() || keyMissing}>{busy ? 'Gerando materiais…' : 'Gerar Materiais'} <ArrowRight size={19}/></button>
     </fieldset>
