@@ -8,8 +8,6 @@ Assistente de reuniões em React e Vite. Execute `npm ci` e `npm run dev`.
 
 O ZIP inclui as últimas edições confirmadas em cada aba. Não há histórico de reuniões. Ao recarregar, os dados da tela se perdem. Alterações posteriores exigem um novo download.
 
-Verificação com `npm run lint` e `npm run build`.
-
 Para agrupar tarefas no e-mail, inicie cada linha com “Tarefa [nome]:” ou “Tarefa [equipe]:”. Use “Próxima reunião:” para a agenda e “Gravação:” para o link. O exemplo é fictício.
 
 ## Gemini opcional em localhost
@@ -27,10 +25,19 @@ Requer Node.js 22.12 ou superior. Inicie com `npm run dev`. O servidor Node do V
 
 Nunca use o prefixo `VITE_` em chaves, pois ele as expõe ao navegador.
 
-Teste sem chave ou chamadas externas com `node --test "api/*.test.js"`.
 
 ## E-mail modelo
 
 Cole um exemplo anonimizado e clique em **Salvar modelo** para guardá-lo no localStorage deste perfil e endereço do navegador. **Apagar modelo** remove o exemplo salvo. Qualquer pessoa com acesso ao perfil pode lê-lo.
 
 Em Gemini, marque a opção de envio para usar o texto atual como referência de estilo. Ao gerar, o servidor encaminha o exemplo ao Google junto com as notas. Salvar o modelo não envia dados. O modo local não usa o exemplo. Revise a mensagem antes de compartilhar.
+
+## Testes
+
+Nenhum teste usa a chave do Gemini nem chama o Google.
+
+- `npm test`: testes rápidos das regras (leitura das notas, e-mail, checklist, ZIP, servidor local e chaves).
+- `npm run test:e2e`: abre o app num navegador de verdade e testa gerar, editar, copiar, baixar o ZIP, o painel do Gemini com respostas simuladas, o tema, sete tamanhos de tela e acessibilidade (WCAG 2.2 AA). Na primeira vez, instale o navegador com `npx playwright install chromium`. Feche o `npm run dev` antes, pois o Vite aceita só um servidor por projeto.
+- `npm run lint` e `npm run build`: revisão do código e versão de produção.
+
+A cada push e pull request, o GitHub Actions roda lint, testes e build no Node 22.12 e 24, e os testes no navegador. O resultado aparece na aba **Actions** do repositório e ao lado de cada commit. Se os testes no navegador falharem, o relatório fica disponível para download por 7 dias.

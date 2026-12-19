@@ -19,11 +19,11 @@ export function parseMeeting({ client, type, notes }) {
     const value = text.slice(colon + 1).trim()
     const owner = text.slice(0, colon).match(/^(?:tarefa|pend[eê]ncia)\s*\[([^\]]+)\]$/i)?.[1]?.trim()
     if (!value) points.push(text)
-    else if (label === 'destinatários') recipients = value
+    else if (/^destinat[aá]rios$/.test(label)) recipients = value
     else if (label === 'data') date = value
     else if (label === 'objetivo') objectives.push(value)
-    else if (/^pr[oó]xima (call|reunião)$/.test(label)) calls.push(value)
-    else if (/^gravação( da call| da reunião)?$/.test(label)) recordings.push(value)
+    else if (/^pr[oó]xima (call|reuni[aã]o)$/.test(label)) calls.push(value)
+    else if (/^grava[cç][aã]o( da call| da reuni[aã]o)?$/.test(label)) recordings.push(value)
     else if (owner || /^(pend[eê]ncias?|tarefas?|a[cç][aã]o|pr[oó]ximos? passos?)$/.test(label)) {
       const group = owner || 'Responsável a definir'
       if (!groups.has(group)) groups.set(group, [])

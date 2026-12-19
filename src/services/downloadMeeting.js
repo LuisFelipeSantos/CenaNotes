@@ -11,13 +11,18 @@ export function documents({ subject, sections, tasks, email, edits = {} }) {
   }
 }
 
-function downloadZip(folder, files) {
+// Bytes do ZIP: uma pasta com os arquivos de texto em UTF-8.
+export function zipContents(folder, files) {
   const contents = {}
   for (const [name, text] of Object.entries(files)) {
     contents[folder + '/' + name] = strToU8(text)
   }
+  return zipSync(contents)
+}
+
+function downloadZip(folder, files) {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([zipSync(contents)], { type: 'application/zip' }))
+  link.href = URL.createObjectURL(new Blob([zipContents(folder, files)], { type: 'application/zip' }))
   link.download = folder + '.zip'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 60000)

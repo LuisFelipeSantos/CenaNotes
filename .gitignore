@@ -28,3 +28,8 @@ dist-ssr
 !.env.example
 *.env
 *.zip
+
+# Testes de ponta a ponta
+test-results
+playwright-report
+blob-report

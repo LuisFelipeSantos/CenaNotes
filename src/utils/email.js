@@ -15,7 +15,7 @@ Fico à disposição para dúvidas.`
 export function formatEmail(data, template = standard, signature = '') {
   const { subject, recipients, points, groups, recording } = data
   const context = data.context?.trim().replace(/^(segue o resumo\s*)+/i, '').replace(/[.!]+$/, '')
-  const next = data.next?.trim().replace(/^próxima (call|reunião)\s*:?\s*/i, '')
+  const next = data.next?.trim().replace(/^pr[oó]xima (call|reuni[aã]o)\s*:?\s*/i, '')
   const pending = groups.filter(group => group.items.length)
   const blocks = pending.map(({ team, items }) =>
     (team || 'Responsável a definir') + ':\n- ' + items.join('\n- '))
