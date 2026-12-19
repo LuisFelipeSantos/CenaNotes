@@ -1,4 +1,4 @@
-import Checklist from './Checklist'
+import { documents } from '../services/downloadMeeting'
 import CopyText from './CopyText'
 import { Files, FileText, ListChecks, Mail, Check } from 'lucide-react'
 
@@ -19,7 +19,14 @@ function EmptyState({ tab }) {
   </div>
 }
 
-export default function ResultTabs({ materials, children, tab, onSelect }) {
+export default function ResultTabs({ materials, onSave, children, tab, onSelect }) {
+  const files = materials && documents(materials)
+  const options = {
+    Resumo: ['Materiais.txt', 'Copiar resumo'],
+    Checklist: ['Checklist.txt', 'Copiar para WhatsApp'],
+    'E-mail': ['Email.txt', 'Copiar e-mail'],
+  }
+  const [file, label] = options[tab]
   return <section className="card results">
     <h2><Files/> Materiais gerados</h2>
     <div className="tabs">
@@ -32,15 +39,15 @@ export default function ResultTabs({ materials, children, tab, onSelect }) {
     {children}
     {!materials ? <EmptyState tab={tab}/> :
       <div className="output" aria-live="polite">
-        {tab === 'Resumo' && <>
-          <h3>{materials.subject}</h3>
-          {materials.sections.map(([title, items]) => <div key={title}>
-            <h4>{title}</h4>
-            <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
-          </div>)}
-        </>}
-        {tab === 'Checklist' && <Checklist materials={materials}/>}
-        {tab === 'E-mail' && <CopyText key={materials.email} text={materials.email} label="Copiar e-mail" success="E-mail copiado!"/>}
+        <CopyText key={tab} tab={tab} text={files[file]} label={label} onSave={onSave}>
+          {tab === 'Resumo' && !materials.edits?.Resumo && <>
+            <h3>{materials.subject}</h3>
+            {materials.sections.map(([title, items]) => <div key={title}>
+              <h4>{title}</h4>
+              <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+            </div>)}
+          </>}
+        </CopyText>
       </div>}
   </section>
 }

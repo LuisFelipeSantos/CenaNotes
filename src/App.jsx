@@ -68,6 +68,12 @@ export default function App() {
 
   const materials = changed ? null : meeting?.materials
 
+  function saveEdit(text) {
+    const edits = { ...materials.edits, [tab]: text }
+    setMeeting({ ...meeting, materials: { ...materials, edits } })
+    setMessage('Alteração aplicada nesta página. Baixe o ZIP para guardar a nova versão.')
+  }
+
   function download() {
     try {
       downloadMeeting(materials)
@@ -102,7 +108,7 @@ export default function App() {
           setMode(value)
           setError('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
-        <ResultTabs materials={materials}
+        <ResultTabs materials={materials} onSave={saveEdit}
           tab={tab} onSelect={setTab}>
           {meeting && !changed && <div className="export">
             <button className="action primary" onClick={download}>

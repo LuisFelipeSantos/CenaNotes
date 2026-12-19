@@ -1,13 +1,13 @@
 import { checklistText } from '../utils/checklist.js'
 import { strToU8, zipSync } from 'fflate'
 
-export function documents({ subject, sections, tasks, email }) {
+export function documents({ subject, sections, tasks, email, edits = {} }) {
   const summary = sections.map(([title, items]) =>
     title + '\n' + items.map(item => '- ' + item).join('\n'))
   return {
-    'Materiais.txt': [subject, ...summary].join('\n\n'),
-    'Checklist.txt': checklistText({ subject, tasks }),
-    'Email.txt': email,
+    'Materiais.txt': edits.Resumo ?? [subject, ...summary].join('\n\n'),
+    'Checklist.txt': edits.Checklist ?? checklistText({ subject, tasks }),
+    'Email.txt': edits['E-mail'] ?? email,
   }
 }
 

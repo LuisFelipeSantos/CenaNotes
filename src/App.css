@@ -76,3 +76,7 @@ dialog .buttons { justify-content: flex-end }
 .template textarea { min-height: 90px; height: 100px }
 .share-template { display: flex; align-items: center; gap: 8px; margin: 12px 0; cursor: pointer }
 .share-template input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--green) }
+.editor { width: min(680px, 94vw); max-height: 92dvh; white-space: normal }
+.editor textarea { height: 48dvh; min-height: 120px; font-weight: 400 }
+.editor .buttons { margin-top: 18px }
+.editor button:disabled { opacity: .5 }
