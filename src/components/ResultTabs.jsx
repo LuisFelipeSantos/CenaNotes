@@ -40,7 +40,7 @@ export default function ResultTabs({ materials, children, tab, onSelect }) {
           </div>)}
         </>}
         {tab === 'Checklist' && <Checklist materials={materials}/>}
-        {tab === 'E-mail' && <CopyText text={materials.email} label="Copiar e-mail" success="E-mail copiado!"/>}
+        {tab === 'E-mail' && <CopyText key={materials.email} text={materials.email} label="Copiar e-mail" success="E-mail copiado!"/>}
       </div>}
   </section>
 }

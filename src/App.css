@@ -71,3 +71,4 @@ dialog .buttons { justify-content: flex-end }
 .modes { margin: 10px 0 }
 .modes button[aria-pressed=true] { color: white; background: var(--green) }
 .card [role=alert] { color: #992e25; margin-top: 12px; font-size: 14px }
+.template { display: block; margin-bottom: 18px }

@@ -1,6 +1,6 @@
 import { ArrowRight, NotebookPen, FileInput, Building2 } from 'lucide-react'
 
-export default function MeetingForm({ mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
+export default function MeetingForm({ library, template, onTemplate, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
 
   function update(event) {
     const { name, value } = event.target
@@ -23,6 +23,13 @@ export default function MeetingForm({ mode, onMode, busy, error, form, setForm, 
         <input name="type" value={form.type} onChange={update} placeholder="Ex.: Treinamento"/>
       </label>
     </div>
+    <label className="template">Modelo de e-mail
+      <select value={template} onChange={event => onTemplate(event.target.value)}>
+        <option value="">Padrão</option>
+        {library.templates.map(item => <option key={item.name} value={item.name}>{item.name} · privado</option>)}
+      </select>
+    </label>
+    {library.unavailable && <small>Modelos privados indisponíveis. Use o servidor local.</small>}
     <div className="row">
       <label htmlFor="notes">Notas da reunião</label>
       <button type="button" className="example" onClick={onExample}><FileInput size={15}/> Usar exemplo</button>

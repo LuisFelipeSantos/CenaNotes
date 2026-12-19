@@ -1,3 +1,5 @@
+import { formatEmail } from './email.js'
+
 // Uma linha por anotação. Só agrupamos responsáveis identificados nas notas.
 export function parseMeeting({ client, type, notes }) {
   const points = []
@@ -5,6 +7,8 @@ export function parseMeeting({ client, type, notes }) {
   const groups = new Map()
   const calls = []
   const recordings = []
+  let recipients = ''
+  let date = ''
 
 
   for (const line of notes.split(/\r?\n/)) {
@@ -15,6 +19,8 @@ export function parseMeeting({ client, type, notes }) {
     const value = text.slice(colon + 1).trim()
     const owner = text.slice(0, colon).match(/^(?:tarefa|pend[eê]ncia)\s*\[([^\]]+)\]$/i)?.[1]?.trim()
     if (!value) points.push(text)
+    else if (label === 'destinatários') recipients = value
+    else if (label === 'data') date = value
     else if (label === 'objetivo') objectives.push(value)
     else if (/^pr[oó]xima (call|reunião)$/.test(label)) calls.push(value)
     else if (/^gravação( da call| da reunião)?$/.test(label)) recordings.push(value)
@@ -36,20 +42,13 @@ export function parseMeeting({ client, type, notes }) {
     ['Gravação', recordings],
   ].filter(([, items]) => items.length)
 
-  const body = sections.map(([title, items]) => {
-    if (items === tasks) {
-      return title + '\n' + Array.from(groups, ([owner, list]) =>
-        owner + '\n• ' + list.join('\n• ')).join('\n\n')
-    }
-    return title + '\n• ' + items.join('\n• ')
-  })
-  const email = [
-    'Assunto: ' + subject + ' — Resumo da reunião',
-    'Olá, pessoal!',
-    'Obrigado pela participação! Segue o resumo da nossa conversa.',
-    ...body,
-    'Fico à disposição para dúvidas.\n\nAbraços!',
-  ].join('\n\n')
+  const emailData = {
+    subject, recipients,
+    context: 'da nossa reunião' + (type.trim() ? ' (' + type.trim() + ')' : '') + (date ? ' do dia ' + date : ''),
+    points: [...objectives.map(item => 'Objetivo: ' + item), ...points],
+    groups: Array.from(groups, ([team, items]) => ({ team, items })),
+    next: calls.join(' '), recording: recordings.join(' '),
+  }
 
-  return { subject, sections, tasks, email }
+  return { subject, sections, tasks, emailData, email: formatEmail(emailData) }
 }

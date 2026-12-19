@@ -10,11 +10,16 @@ const mock = data => async (_, options) => {
 }
 
 test('adapta o JSON ao checklist e omite decisões ausentes', async () => {
-  const data = { subject: 'Plano', summary: ['Revisão'], decisions: [], tasks: ['Revisar'], email: 'Assunto: Plano' }
+  const data = { subject: 'Plano', summary: ['Revisão'], decisions: [], tasks: ['Revisar'], recipients: 'Ana e Rui', context: 'Segue o resumo da nossa call', points: ['Revisão'], groups: [{team: 'Do cliente', items: ['Ana: Revisar']}], next: 'Próxima call: sexta', recording: 'https://example.org/' }
   const [status, result] = await generate(form, 'test', mock(data))
   assert.equal(status, 200)
   assert.deepEqual(result.tasks, data.tasks)
   assert.equal(result.sections.length, 2)
+  assert.ok(result.email.includes('Olá, Ana e Rui!'))
+  assert.ok(result.email.includes('Do cliente:\n- Ana: Revisar'))
+  assert.ok(!result.email.includes('https://'))
+  assert.equal(result.emailData.context, 'Segue o resumo da nossa call')
+  assert.ok(result.email.includes('Próxima call: sexta'))
 })
 
 test('rejeita resposta incompleta', async () => {

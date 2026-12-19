@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { example } from './data/mockMeeting'
 import { ShieldCheck, Plus, FolderDown } from 'lucide-react'
 import MeetingForm from './components/MeetingForm'
 import ResultTabs from './components/ResultTabs'
-import { generateMaterials } from './services/meetingService'
+import { formatEmail } from './utils/email'
+import { generateMaterials, loadTemplates } from './services/meetingService'
 import { downloadMeeting } from './services/downloadMeeting'
 import './App.css'
 
@@ -11,6 +12,11 @@ const blank = { client: '', type: '', notes: '' }
 
 export default function App() {
   const dialog = useRef(null)
+  const [library, setLibrary] = useState({ templates: [] })
+  const [template, setTemplate] = useState('')
+  useEffect(() => {
+    loadTemplates().then(setLibrary).catch(() => setLibrary({ templates: [], unavailable: true }))
+  }, [])
   const [useExample, setUseExample] = useState(false)
   const [form, setForm] = useState(blank)
   const [meeting, setMeeting] = useState(null)
@@ -53,14 +59,21 @@ export default function App() {
     setForm(useExample ? example : blank)
     setMeeting(null)
     setMode('local')
+    setTemplate('')
     setError('')
     setMessage('')
     setTab('Resumo')
   }
 
+  const selected = library.templates.find(item => item.name === template)
+  const materials = meeting && !changed ? {
+    ...meeting.materials,
+    email: formatEmail(meeting.materials.emailData, selected?.body, library.signature),
+  } : null
+
   function download() {
     try {
-      downloadMeeting(meeting.materials)
+      downloadMeeting(materials)
       setMessage('Download solicitado. Extraia o ZIP para acessar os três documentos.')
     } catch {
       setMessage('Não foi possível baixar o ZIP. Confira as permissões de download.')
@@ -87,11 +100,14 @@ export default function App() {
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
       <div className="workspace">
-        <MeetingForm mode={mode} busy={busy} error={error} onMode={value => {
+        <MeetingForm library={library} template={template} onTemplate={value => {
+          setTemplate(value)
+          setMessage('')
+        }} mode={mode} busy={busy} error={error} onMode={value => {
           setMode(value)
           setError('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
-        <ResultTabs materials={changed ? null : meeting?.materials}
+        <ResultTabs materials={materials}
           tab={tab} onSelect={setTab}>
           {meeting && !changed && <div className="export">
             <button className="action primary" onClick={download}>
