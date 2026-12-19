@@ -3,6 +3,9 @@ import { example } from './data/mockMeeting'
 import { ShieldCheck, Plus, FolderDown } from 'lucide-react'
 import MeetingForm from './components/MeetingForm'
 import ResultTabs from './components/ResultTabs'
+import GeminiStatus from './components/GeminiStatus'
+import { useGeminiStatus } from './hooks/useGeminiStatus'
+import { keyFailures, useGeminiLink } from './hooks/useGeminiLink'
 
 import { generateMaterials } from './services/meetingService'
 import { downloadMeeting } from './services/downloadMeeting'
@@ -17,6 +20,9 @@ export default function App() {
     catch { return '' }
   })
   const [include, setInclude] = useState(false)
+  const [sessionKey, setSessionKey] = useState('')
+  const [keyOpen, setKeyOpen] = useState(false)
+  const [errorCode, setErrorCode] = useState('')
   const [useExample, setUseExample] = useState(false)
   const [form, setForm] = useState(blank)
   const [meeting, setMeeting] = useState(null)
@@ -25,6 +31,10 @@ export default function App() {
   const [mode, setMode] = useState('local')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [status, recheck] = useGeminiStatus(mode === 'gemini')
+  const { link, markOk, markBad, clear } = useGeminiLink(status, sessionKey)
+  const keyMissing = mode === 'gemini' && status?.configured === false && !sessionKey.trim()
+  const keyError = mode === 'gemini' && keyFailures.includes(errorCode)
   const emailTemplate = mode === 'gemini' && include ? template.trim() : ''
   const changed = meeting && (meeting.emailTemplate !== emailTemplate || mode !== meeting.mode || Object.keys(form).some(key => form[key] !== meeting.form[key]))
 
@@ -34,16 +44,28 @@ export default function App() {
     if (meeting && !changed) return
     setBusy(true)
     setError('')
+    setErrorCode('')
     try {
-      const materials = await generateMaterials({ ...form, emailTemplate }, mode)
+      const materials = await generateMaterials({ ...form, emailTemplate }, mode, mode === 'gemini' ? sessionKey.trim() : '')
       setMeeting({ form, materials, mode, emailTemplate })
       setMessage('')
+      if (mode === 'gemini') markOk('generate')
     } catch (err) {
+      const code = err instanceof TypeError || err instanceof SyntaxError ? 'server' : err.code || ''
+      setErrorCode(code)
+      if (mode === 'gemini' && keyFailures.includes(code)) { markBad(err.message, code, 'generate'); setKeyOpen(true); recheck() }
       setError(err instanceof TypeError || err instanceof SyntaxError ?
         'Servidor indisponível. Confira se o CenaNotes está rodando com npm run dev.' : err.message)
     } finally {
       setBusy(false)
     }
+  }
+
+  function changeKey(value) {
+    setSessionKey(value)
+    clear()
+    setError('')
+    setErrorCode('')
   }
 
   function confirmChange(withExample) {
@@ -94,7 +116,10 @@ export default function App() {
     </dialog>
     <header><div className="wrap row">
       <strong className="brand"><img src="/favicon.svg" width="38" alt="" />CenaNotes</strong>
-      <span className="local">{mode === 'local' ? <><ShieldCheck size={16}/> Processamento local</> : 'Gemini · Google'}</span>
+      {mode === 'local' ? <span className="local"><ShieldCheck size={16}/> Processamento local</span> :
+        <GeminiStatus status={status} link={link} sessionKey={sessionKey} onKey={changeKey} errorCode={errorCode}
+          open={keyOpen} setOpen={setKeyOpen} onRecheck={recheck} onClear={clear}
+          onTested={result => result.ok ? markOk('test') : markBad(result.error, result.code, 'test')}/>}
     </div></header>
     <main className="wrap">
       <div className="row heading">
@@ -103,10 +128,11 @@ export default function App() {
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
       <div className="workspace">
-        <MeetingForm template={template} setTemplate={setTemplate} include={include} setInclude={setInclude}
-          mode={mode} busy={busy} error={error} onMode={value => {
+        <MeetingForm keyMissing={keyMissing} onOpenKey={() => { recheck(); setKeyOpen(true) }} template={template} setTemplate={setTemplate} include={include} setInclude={setInclude}
+          mode={mode} busy={busy} error={keyError ? '' : error} onMode={value => {
           setMode(value)
           setError('')
+          setErrorCode('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
         <ResultTabs materials={materials} onSave={saveEdit}
           tab={tab} onSelect={setTab}>

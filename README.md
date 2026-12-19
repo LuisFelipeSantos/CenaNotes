@@ -14,14 +14,20 @@ Para agrupar tarefas no e-mail, inicie cada linha com “Tarefa [nome]:” ou �
 
 ## Gemini opcional em localhost
 
-Use Node.js 22.12+ ou 24+. Inicie com `npm run dev`. O servidor Node do Vite atende a rota local `/api/generate`. Publicar apenas a pasta dist não instala esse backend.
+Requer Node.js 22.12 ou superior. Inicie com `npm run dev`. O servidor Node do Vite atende a rota local `/api/generate`. Publicar apenas a pasta dist não instala esse backend.
 
 1. No [Google AI Studio](https://aistudio.google.com/apikey), crie uma chave para um projeto **Free Tier** sem faturamento vinculado. O app não verifica o plano do Google. Usar uma chave paga pode gerar cobranças.
-2. Fora do repositório, crie a pasta `.cenanotes` no diretório do usuário e o arquivo `gemini.env` dentro dela. No Windows, abra `%USERPROFILE%\.cenanotes\gemini.env`. Preencha uma linha com `GEMINI_API_KEY=` seguida da chave. Nunca use o prefixo VITE_ nem compartilhe o arquivo.
-3. Escolha **Gemini** e clique em **Gerar Materiais**. O servidor lê a chave a cada solicitação e usa Gemini 3.1 Flash-Lite. Ao atingir a cota, aguarde ou selecione Local. Não há troca automática de modelo.
+2. No modo Gemini, o selo no canto superior direito mostra o estado da conexão (**sem chave**, **chave do arquivo**, **conectado**...). Clique nele para abrir o painel, que mostra qual das três formas de chave foi encontrada e qual está em uso, permite colar uma chave, **Testar conexão** com o Google e traz o passo a passo. O teste consulta apenas os dados do modelo: não envia suas notas e não gera texto. Informe a chave por **uma** destas formas (a ordem de prioridade é a mesma da lista):
+   - **Na tela, uso único:** cole a chave no campo do painel. O campo é oculto, a chave fica apenas na memória da página, vai somente ao servidor local e dele ao Google. Nada é gravado no computador ou no navegador, e ela some ao recarregar a página ou ao clicar em **Esquecer chave**.
+   - **Variável de ambiente:** defina `CENANOTES_GEMINI_API_KEY` antes de iniciar o servidor. No PowerShell: `$env:CENANOTES_GEMINI_API_KEY="sua-chave"` e depois `npm run dev`. O app ignora `GEMINI_API_KEY` do sistema, porque outras ferramentas usam esse nome e ele poderia conter uma chave paga.
+   - **Arquivo local:** no terminal, dentro da pasta do projeto, rode `npm run setup:gemini` e cole a chave. A digitação fica oculta. O comando cria `.cenanotes/gemini.env` na pasta do usuário (no Windows, `%USERPROFILE%\.cenanotes\gemini.env`), fora do repositório. Uma nova execução troca a chave e preserva as outras linhas. Também é possível criar o arquivo à mão com uma linha `GEMINI_API_KEY=` seguida da chave. Nunca compartilhe esse arquivo.
+   A chave passa a contar como **conectada** quando o teste dá certo ou quando uma geração com ela dá certo. Para a chave do arquivo ou da variável, o app lembra disso neste navegador, guardando apenas uma impressão curta e a hora (nunca a chave), e não pede teste de novo até a chave mudar. A chave colada na tela vale só na sessão e não é lembrada. Se o Google recusar a chave, o app esquece a confirmação. Falhas passageiras (sem internet, limite gratuito) não derrubam o estado conectado.
+3. Depois de informar a chave, use **Verificar novamente** no painel, sem reiniciar o servidor, e escolha **Gemini** com **Gerar Materiais**. Se a chave faltar ou o Google a recusar, o painel abre sozinho com a explicação. Outros avisos (limite gratuito atingido, modelo indisponível, região sem acesso, Gemini fora do ar, sem internet) aparecem no formulário. O servidor lê a chave a cada solicitação e usa Gemini 3.1 Flash-Lite. Ao atingir a cota, aguarde ou selecione Local. Não há troca automática de modelo.
 4. Cliente, tipo e notas são enviados ao Google apenas no modo Gemini. Use o exemplo fictício. Não envie dados pessoais, sensíveis ou confidenciais aos [serviços gratuitos](https://ai.google.dev/gemini-api/terms). Revise a resposta antes de usar.
 
-Teste sem chave ou chamadas externas com `node --test api/generate.test.js`.
+Nunca use o prefixo `VITE_` em chaves, pois ele as expõe ao navegador.
+
+Teste sem chave ou chamadas externas com `node --test "api/*.test.js"`.
 
 ## E-mail modelo
 

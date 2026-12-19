@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, NotebookPen, FileInput, Building2 } from 'lucide-react'
 
-export default function MeetingForm({ template, setTemplate, include, setInclude, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
+export default function MeetingForm({ keyMissing, onOpenKey, template, setTemplate, include, setInclude, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
 
   const [notice, setNotice] = useState('')
 
@@ -31,6 +31,13 @@ export default function MeetingForm({ template, setTemplate, include, setInclude
   }}>
     <fieldset disabled={busy} className="meeting-fields">
     <h2><NotebookPen/> Dados da reunião</h2>
+    <div className="tabs modes" role="group" aria-label="Modo de geração">
+      <button type="button" aria-pressed={mode === 'local'} onClick={() => onMode('local')}>Local</button>
+      <button type="button" aria-pressed={mode === 'gemini'} onClick={() => onMode('gemini')}>Gemini</button>
+    </div>
+    {keyMissing && <p className="key-hint" role="status">
+      Falta a chave do Gemini. <button type="button" className="example" onClick={onOpenKey}>Informar chave</button>
+    </p>}
     <div className="fields">
       <label>Cliente
         <span className="input"><Building2 size={17}/>
@@ -58,10 +65,6 @@ export default function MeetingForm({ template, setTemplate, include, setInclude
       </div>
       <small role="status">{notice || 'O modelo salvo fica disponível para quem usa este perfil do navegador.'}</small>
     </div>
-    <div className="tabs modes" role="group" aria-label="Modo de geração">
-      <button type="button" aria-pressed={mode === 'local'} onClick={() => onMode('local')}>Local</button>
-      <button type="button" aria-pressed={mode === 'gemini'} onClick={() => onMode('gemini')}>Gemini</button>
-    </div>
     {mode === 'gemini' && template.trim() && <label className="share-template">
       <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)}/>
       Enviar também o e-mail modelo ao Gemini ao gerar
@@ -69,7 +72,7 @@ export default function MeetingForm({ template, setTemplate, include, setInclude
     {mode === 'local' ?
       <small>Use uma linha por tarefa com “Pendência:” ou “Tarefa [nome]:”.</small> :
       <small>Ao gerar, cliente, tipo e notas serão enviados ao Google. No plano gratuito, use apenas dados fictícios ou anonimizados, sem informações confidenciais.</small>}
-    <button className="generate" disabled={!form.notes.trim()}>{busy ? 'Gerando materiais…' : 'Gerar Materiais'} <ArrowRight size={19}/></button>
+    <button className="generate" disabled={!form.notes.trim() || keyMissing}>{busy ? 'Gerando materiais…' : 'Gerar Materiais'} <ArrowRight size={19}/></button>
     </fieldset>
     {error && <p role="alert">{error}</p>}
     <small>As notas e os resultados são descartados ao recarregar.</small>

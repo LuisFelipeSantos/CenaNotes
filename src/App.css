@@ -80,3 +80,37 @@ dialog .buttons { justify-content: flex-end }
 .editor textarea { height: 48dvh; min-height: 120px; font-weight: 400 }
 .editor .buttons { margin-top: 18px }
 .editor button:disabled { opacity: .5 }
+.gemini-wrap { position: relative }
+.chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; border-radius: 24px; padding: 7px 12px; cursor: pointer; border: 1px solid transparent }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.chip.ok { background: #edf7ef; color: var(--green) }
+.chip.warn { background: #fff6e0; color: #7a5200 }
+.chip.bad { background: #fdf3f1; color: #992e25; border-color: #e8c4be }
+.chip.wait { background: #eef1ef; color: var(--muted) }
+.chip:focus-visible, .chip[aria-expanded=true] { outline: 2px solid var(--green); outline-offset: 2px }
+.gemini-panel { position: absolute; right: 0; top: calc(100% + 12px); z-index: 20; width: min(430px, 92vw); max-height: calc(100dvh - 110px); overflow: auto; background: white; border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 14px 34px #173c2626; font-size: 14px }
+.gemini-panel input { margin-top: 6px }
+.gemini-panel label { display: block; margin-top: 14px }
+.gemini-panel .buttons { margin: 12px 0 }
+.conn { display: flex; gap: 11px; padding: 12px 14px; border-radius: 10px; border: 1px solid transparent }
+.conn p { margin: 3px 0 0; line-height: 1.5 }
+.conn svg { flex: none; margin-top: 1px }
+.conn.ok { background: #edf7ef; color: #14502f; border-color: #bfe0c8 }
+.conn.warn { background: #fff6e0; color: #6b4a00; border-color: #efd9a0 }
+.conn.bad { background: #fdf3f1; color: #8a271f; border-color: #e8c4be }
+.conn.wait { background: #eef1ef; color: var(--muted) }
+.sources { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px }
+.sources li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f6f9f7; font-size: 13px }
+.sources .yes { color: var(--green); font-weight: 600 }
+.sources .no { color: var(--muted) }
+.gemini-panel details { border-top: 1px solid var(--border); padding-top: 12px }
+.gemini-panel summary { cursor: pointer; font-weight: 600 }
+.gemini-panel h4 { margin: 14px 0 4px; font-size: 14px }
+.gemini-panel p, .gemini-panel li { line-height: 1.55; margin: 4px 0 }
+.gemini-panel ol { padding-left: 18px; margin: 10px 0 0 }
+.gemini-panel a { color: var(--green); font-weight: 600 }
+.command { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; padding: 7px 8px 7px 10px; border-radius: 8px; background: #f1f5f2 }
+.command code { overflow-wrap: anywhere; font-size: 12.5px }
+.command button { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--green); cursor: pointer }
+.key-hint { margin: 10px 0 0; font-size: 14px; color: #992e25 }
+.key-hint .example { display: inline; font-weight: 600 }
