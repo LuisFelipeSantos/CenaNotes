@@ -1,4 +1,6 @@
-import { Files, FileText, ListChecks, Mail, Check, Square } from 'lucide-react'
+import Checklist from './Checklist'
+import FollowUpEmail from './FollowUpEmail'
+import { Files, FileText, ListChecks, Mail, Check } from 'lucide-react'
 
 const tabs = [['Resumo', FileText], ['Checklist', ListChecks], ['E-mail', Mail]]
 
@@ -17,7 +19,7 @@ function EmptyState({ tab }) {
   </div>
 }
 
-export default function ResultTabs({ materials, tab, onSelect }) {
+export default function ResultTabs({ materials, done, onToggle, children, tab, onSelect }) {
   return <section className="card results">
     <h2><Files/> Materiais gerados</h2>
     <div className="tabs">
@@ -27,6 +29,7 @@ export default function ResultTabs({ materials, tab, onSelect }) {
         </button>
       )}
     </div>
+    {children}
     {!materials ? <EmptyState tab={tab}/> :
       <div className="output" aria-live="polite">
         {tab === 'Resumo' && <>
@@ -36,10 +39,8 @@ export default function ResultTabs({ materials, tab, onSelect }) {
             <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
           </div>)}
         </>}
-        {tab === 'Checklist' && (materials.tasks.length ?
-          materials.tasks.map((task, index) => <div className="task" key={index}><Square size={17}/>{task}</div>) :
-          'Nenhuma tarefa identificada. Use “Pendência:” no início da linha.')}
-        {tab === 'E-mail' && materials.email}
+        {tab === 'Checklist' && <Checklist tasks={materials.tasks} done={done} onToggle={onToggle}/>}
+        {tab === 'E-mail' && <FollowUpEmail email={materials.email}/>}
       </div>}
   </section>
 }

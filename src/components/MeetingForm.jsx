@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import { ArrowRight, NotebookPen, FileInput, Building2 } from 'lucide-react'
-import { example } from '../data/mockMeeting'
 
-export default function MeetingForm({ onGenerate }) {
-  const [form, setForm] = useState({ client: '', type: '', notes: '' })
+export default function MeetingForm({ form, setForm, onGenerate, onExample }) {
 
   function update(event) {
     const { name, value } = event.target
@@ -12,7 +9,7 @@ export default function MeetingForm({ onGenerate }) {
 
   return <form className="card" onSubmit={event => {
     event.preventDefault()
-    onGenerate(form)
+    onGenerate()
   }}>
     <h2><NotebookPen/> Dados da reunião</h2>
     <div className="fields">
@@ -27,13 +24,12 @@ export default function MeetingForm({ onGenerate }) {
     </div>
     <div className="row">
       <label htmlFor="notes">Notas da reunião</label>
-      <button type="button" className="example" onClick={() => {
-        if (Object.values(form).every(value => !value.trim()) || window.confirm('Substituir os dados atuais pelo exemplo?')) setForm(example)
-      }}><FileInput size={15}/> Usar exemplo</button>
+      <button type="button" className="example" onClick={onExample}><FileInput size={15}/> Usar exemplo</button>
     </div>
     <textarea id="notes" name="notes" value={form.notes} onChange={update}
       placeholder={'Cole ou digite suas anotações aqui…\n\nObjetivo: …\nPendência: …\nPróximo passo: …'}/>
-    <small>Comece cada tarefa com “Pendência:” em uma nova linha.</small>
+    <small>Use uma linha por tarefa com “Pendência:” ou “Tarefa [nome]:”.</small>
     <button className="generate" disabled={!form.notes.trim()}>Gerar Materiais <ArrowRight size={19}/></button>
+    <small>Nada é salvo automaticamente. Ao recarregar, os dados da tela serão perdidos.</small>
   </form>
 }
