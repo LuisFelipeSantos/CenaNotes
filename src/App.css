@@ -24,7 +24,7 @@ small { display: block; margin-top: 5px; font-size: 12px }
 .results { display: flex; flex-direction: column }
 .tabs { display: flex; margin-top: 24px; background: #f1f5f2; border-radius: 11px; padding: 5px }
 .tabs button { flex: 1; justify-content: center; font-size: 14px; color: var(--muted); height: 39px; border-radius: 8px }
-.tabs button[aria-pressed=true] { color: var(--green); background: white; box-shadow: 0 1px 5px #12352320 }
+.tabs button[aria-pressed=true], .tabs button[aria-selected=true] { color: var(--green); background: white; box-shadow: 0 1px 5px #12352320 }
 .empty { flex: 1; display: grid; justify-items: center; align-content: center; text-align: center; min-height: 310px }
 .empty p { font-size: 14px; max-width: 305px; margin-top: 8px }
 h3 { font-size: 19px; letter-spacing: -.4px }
@@ -55,7 +55,7 @@ ul { margin: 0; padding-left: 20px }
 .heading h1 { margin: 0 }
 .copy-text { margin-top: 16px }
 @media(max-width: 650px) {
-  .local { display: none }
+  .local .wide { display: none }
   .action { font-size: 13px; gap: 5px; padding: 9px }
 }
 .export { margin-top: 18px; overflow-wrap: anywhere }
@@ -69,7 +69,7 @@ dialog .buttons { justify-content: flex-end }
 .export .action:disabled { opacity: .55 }
 .meeting-fields { min-width: 0; margin: 0; border: 0; padding: 0 }
 .modes { margin: 10px 0 }
-.modes button[aria-pressed=true] { color: white; background: var(--green) }
+.modes button[aria-pressed=true] { color: white; background: var(--green); box-shadow: none }
 .card [role=alert] { color: #992e25; margin-top: 12px; font-size: 14px }
 .template { display: block; margin-bottom: 18px }
 .template { margin: 16px 0 }
@@ -82,7 +82,7 @@ dialog .buttons { justify-content: flex-end }
 .editor button:disabled { opacity: .5 }
 .gemini-wrap { position: relative }
 .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; border-radius: 24px; padding: 7px 12px; cursor: pointer; border: 1px solid transparent }
-.chip i { width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.chip i { width: 8px; height: 8px; margin: 0; border-radius: 50%; background: currentColor }
 .chip.ok { background: #edf7ef; color: var(--green) }
 .chip.warn { background: #fff6e0; color: #7a5200 }
 .chip.bad { background: #fdf3f1; color: #992e25; border-color: #e8c4be }
@@ -114,3 +114,40 @@ dialog .buttons { justify-content: flex-end }
 .command button { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--green); cursor: pointer }
 .key-hint { margin: 10px 0 0; font-size: 14px; color: #992e25 }
 .key-hint .example { display: inline; font-weight: 600 }
+
+/* 4.3 — responsividade e acessibilidade */
+.local .narrow { display: none }
+@media(max-width: 650px) { .local .narrow { display: inline } }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--green); color: white; padding: 10px 14px; border-radius: 8px; font-weight: 600 }
+.skip:focus { top: 12px }
+h2[tabindex]:focus { outline: none }
+h2[tabindex]:focus-visible { outline: 3px solid #69ae90; outline-offset: 4px; border-radius: 6px }
+.panel { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+.loading { margin-top: 28px; font-size: 15px }
+/* Links de texto com área de toque mínima de 24 px (WCAG 2.5.8). */
+.example { min-height: 32px; padding: 0 4px; margin: 0 -4px; border-radius: 6px }
+/* Telas largas: o resultado acompanha a rolagem e continua visível ao clicar em Gerar. */
+@media(min-width: 981px) and (min-height: 600px) {
+  .results { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto }
+}
+/* Monitores grandes: um pouco mais de largura útil. */
+@media(min-width: 1700px) { .wrap { width: min(1320px, 90%) } }
+@media(max-width: 540px) {
+  /* 16 px evita o zoom automático do iPhone ao tocar em um campo. */
+  input, select, textarea { font-size: 16px }
+  .heading { margin-top: 24px }
+  .gemini-panel { right: -4px }
+}
+/* Celular deitado: menos altura, campos mais baixos. */
+@media(max-height: 500px) and (orientation: landscape) {
+  textarea { height: 150px; min-height: 110px }
+  .editor textarea { height: 40dvh }
+}
+@media(prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important } }
+/* Modo de alto contraste do Windows: bordas e foco continuam visíveis. */
+@media(forced-colors: active) {
+  .tabs button[aria-selected=true], .modes button[aria-pressed=true], .chip { border: 2px solid CanvasText }
+}
+@supports(padding: max(0px)) {
+  .wrap { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right) }
+}

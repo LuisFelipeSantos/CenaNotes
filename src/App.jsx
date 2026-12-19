@@ -15,6 +15,7 @@ const blank = { client: '', type: '', notes: '' }
 
 export default function App() {
   const dialog = useRef(null)
+  const results = useRef(null)
   const [template, setTemplate] = useState(() => {
     try { return localStorage.getItem('cenanotes.emailTemplate') || '' }
     catch { return '' }
@@ -50,6 +51,14 @@ export default function App() {
       setMeeting({ form, materials, mode, emailTemplate })
       setMessage('')
       if (mode === 'gemini') markOk('generate')
+      // Em uma coluna (celular e tablet em pé), o resultado fica abaixo do formulário: leva a pessoa até ele.
+      requestAnimationFrame(() => {
+        const section = results.current
+        if (!section || section.getBoundingClientRect().top < window.innerHeight * 0.6) return
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        section.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+        section.querySelector('h2')?.focus({ preventScroll: true })
+      })
     } catch (err) {
       const code = err instanceof TypeError || err instanceof SyntaxError ? 'server' : err.code || ''
       setErrorCode(code)
@@ -114,14 +123,15 @@ export default function App() {
         <button className="action primary" onClick={reset}>{useExample ? 'Usar exemplo' : 'Iniciar nova reunião'}</button>
       </div>
     </dialog>
+    <a className="skip" href="#notes" onClick={event => { event.preventDefault(); document.getElementById('notes')?.focus() }}>Pular para as notas</a>
     <header><div className="wrap row">
       <strong className="brand"><img src="/favicon.svg" width="38" alt="" />CenaNotes</strong>
-      {mode === 'local' ? <span className="local"><ShieldCheck size={16}/> Processamento local</span> :
+      {mode === 'local' ? <span className="local"><ShieldCheck size={16} aria-hidden="true"/><span className="wide">Processamento local</span><span className="narrow">Local</span></span> :
         <GeminiStatus status={status} link={link} sessionKey={sessionKey} onKey={changeKey} errorCode={errorCode}
           open={keyOpen} setOpen={setKeyOpen} onRecheck={recheck} onClear={clear}
           onTested={result => result.ok ? markOk('test') : markBad(result.error, result.code, 'test')}/>}
     </div></header>
-    <main className="wrap">
+    <main className="wrap" id="conteudo">
       <div className="row heading">
         <h1>Assistente de reuniões</h1>
         <button className="action" disabled={busy} onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
@@ -134,7 +144,7 @@ export default function App() {
           setError('')
           setErrorCode('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
-        <ResultTabs materials={materials} onSave={saveEdit}
+        <ResultTabs materials={materials} onSave={saveEdit} busy={busy} sectionRef={results}
           tab={tab} onSelect={setTab}>
           {meeting && !changed && <div className="export">
             <button className="action primary" onClick={download}>
