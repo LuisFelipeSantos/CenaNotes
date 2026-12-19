@@ -14,7 +14,6 @@ export default function App() {
   const [useExample, setUseExample] = useState(false)
   const [form, setForm] = useState(blank)
   const [meeting, setMeeting] = useState(null)
-  const [done, setDone] = useState([])
   const [tab, setTab] = useState('Resumo')
   const [message, setMessage] = useState('')
   const [mode, setMode] = useState('local')
@@ -31,7 +30,6 @@ export default function App() {
     try {
       const materials = await generateMaterials(form, mode)
       setMeeting({ form, materials, mode })
-      setDone(materials.tasks.map(() => false))
       setMessage('')
     } catch (err) {
       setError(err instanceof TypeError || err instanceof SyntaxError ?
@@ -39,11 +37,6 @@ export default function App() {
     } finally {
       setBusy(false)
     }
-  }
-
-  function toggle(index) {
-    setDone(previous => previous.map((checked, i) => i === index ? !checked : checked))
-    setMessage('')
   }
 
   function confirmChange(withExample) {
@@ -61,14 +54,13 @@ export default function App() {
     setMeeting(null)
     setMode('local')
     setError('')
-    setDone([])
     setMessage('')
     setTab('Resumo')
   }
 
   function download() {
     try {
-      downloadMeeting(meeting.materials, done)
+      downloadMeeting(meeting.materials)
       setMessage('Download solicitado. Extraia o ZIP para acessar os três documentos.')
     } catch {
       setMessage('Não foi possível baixar o ZIP. Confira as permissões de download.')
@@ -99,7 +91,7 @@ export default function App() {
           setMode(value)
           setError('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
-        <ResultTabs materials={changed ? null : meeting?.materials} done={done} onToggle={toggle}
+        <ResultTabs materials={changed ? null : meeting?.materials}
           tab={tab} onSelect={setTab}>
           {meeting && !changed && <div className="export">
             <button className="action primary" onClick={download}>

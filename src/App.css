@@ -36,7 +36,6 @@ i:first-child { width: 60%; background: var(--green) }
 .output { margin-top: 26px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 15px }
 h4 { margin: 18px 0 4px; color: var(--green) }
 ul { margin: 0; padding-left: 20px }
-.task { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border) }
 @media(max-width: 980px) { .workspace { grid-template-columns: 1fr } }
 @media(max-width: 540px) {
   .fields { grid-template-columns: 1fr }
@@ -54,11 +53,7 @@ ul { margin: 0; padding-left: 20px }
 .action:enabled:hover { background: #edf7ef }
 .heading { margin: 38px 0 10px; flex-wrap: wrap; gap: 12px }
 .heading h1 { margin: 0 }
-progress { display: block; width: 100%; height: 12px; margin: 10px 0 15px; accent-color: var(--green) }
-.task { cursor: pointer; align-items: center; font-weight: 400 }
-.task input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--green); cursor: pointer }
-.task input:checked + span { text-decoration: line-through; color: var(--muted) }
-.email { margin-top: 16px }
+.copy-text { margin-top: 16px }
 @media(max-width: 650px) {
   .local { display: none }
   .action { font-size: 13px; gap: 5px; padding: 9px }

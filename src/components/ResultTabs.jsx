@@ -1,5 +1,5 @@
 import Checklist from './Checklist'
-import FollowUpEmail from './FollowUpEmail'
+import CopyText from './CopyText'
 import { Files, FileText, ListChecks, Mail, Check } from 'lucide-react'
 
 const tabs = [['Resumo', FileText], ['Checklist', ListChecks], ['E-mail', Mail]]
@@ -19,7 +19,7 @@ function EmptyState({ tab }) {
   </div>
 }
 
-export default function ResultTabs({ materials, done, onToggle, children, tab, onSelect }) {
+export default function ResultTabs({ materials, children, tab, onSelect }) {
   return <section className="card results">
     <h2><Files/> Materiais gerados</h2>
     <div className="tabs">
@@ -39,8 +39,8 @@ export default function ResultTabs({ materials, done, onToggle, children, tab, o
             <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
           </div>)}
         </>}
-        {tab === 'Checklist' && <Checklist tasks={materials.tasks} done={done} onToggle={onToggle}/>}
-        {tab === 'E-mail' && <FollowUpEmail email={materials.email}/>}
+        {tab === 'Checklist' && <Checklist materials={materials}/>}
+        {tab === 'E-mail' && <CopyText text={materials.email} label="Copiar e-mail" success="E-mail copiado!"/>}
       </div>}
   </section>
 }
