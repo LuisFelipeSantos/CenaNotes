@@ -1,0 +1,17 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  --green: #184e3a;
+  --border: #dae4de;
+  --muted: #62736c;
+  background: #f5f8f6;
+  color: #172f25;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0; font-weight: 600 }
+button, h2, .brand, .local { display: flex; align-items: center; gap: 8px }
+button:disabled { cursor: default; opacity: .73 }
+:focus-visible { outline: 3px solid #69ae90; outline-offset: 2px }
+p, small { color: var(--muted); line-height: 1.6 }
+svg { flex-shrink: 0 }
