@@ -72,3 +72,7 @@ dialog .buttons { justify-content: flex-end }
 .modes button[aria-pressed=true] { color: white; background: var(--green) }
 .card [role=alert] { color: #992e25; margin-top: 12px; font-size: 14px }
 .template { display: block; margin-bottom: 18px }
+.template { margin: 16px 0 }
+.template textarea { min-height: 90px; height: 100px }
+.share-template { display: flex; align-items: center; gap: 8px; margin: 12px 0; cursor: pointer }
+.share-template input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--green) }

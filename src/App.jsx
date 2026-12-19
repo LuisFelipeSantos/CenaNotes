@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { example } from './data/mockMeeting'
 import { ShieldCheck, Plus, FolderDown } from 'lucide-react'
 import MeetingForm from './components/MeetingForm'
 import ResultTabs from './components/ResultTabs'
-import { formatEmail } from './utils/email'
-import { generateMaterials, loadTemplates } from './services/meetingService'
+
+import { generateMaterials } from './services/meetingService'
 import { downloadMeeting } from './services/downloadMeeting'
 import './App.css'
 
@@ -12,11 +12,11 @@ const blank = { client: '', type: '', notes: '' }
 
 export default function App() {
   const dialog = useRef(null)
-  const [library, setLibrary] = useState({ templates: [] })
-  const [template, setTemplate] = useState('')
-  useEffect(() => {
-    loadTemplates().then(setLibrary).catch(() => setLibrary({ templates: [], unavailable: true }))
-  }, [])
+  const [template, setTemplate] = useState(() => {
+    try { return localStorage.getItem('cenanotes.emailTemplate') || '' }
+    catch { return '' }
+  })
+  const [include, setInclude] = useState(false)
   const [useExample, setUseExample] = useState(false)
   const [form, setForm] = useState(blank)
   const [meeting, setMeeting] = useState(null)
@@ -25,7 +25,8 @@ export default function App() {
   const [mode, setMode] = useState('local')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const changed = meeting && (mode !== meeting.mode || Object.keys(form).some(key => form[key] !== meeting.form[key]))
+  const emailTemplate = mode === 'gemini' && include ? template.trim() : ''
+  const changed = meeting && (meeting.emailTemplate !== emailTemplate || mode !== meeting.mode || Object.keys(form).some(key => form[key] !== meeting.form[key]))
 
   async function generate() {
     if (busy) return
@@ -34,8 +35,8 @@ export default function App() {
     setBusy(true)
     setError('')
     try {
-      const materials = await generateMaterials(form, mode)
-      setMeeting({ form, materials, mode })
+      const materials = await generateMaterials({ ...form, emailTemplate }, mode)
+      setMeeting({ form, materials, mode, emailTemplate })
       setMessage('')
     } catch (err) {
       setError(err instanceof TypeError || err instanceof SyntaxError ?
@@ -59,17 +60,13 @@ export default function App() {
     setForm(useExample ? example : blank)
     setMeeting(null)
     setMode('local')
-    setTemplate('')
+    setInclude(false)
     setError('')
     setMessage('')
     setTab('Resumo')
   }
 
-  const selected = library.templates.find(item => item.name === template)
-  const materials = meeting && !changed ? {
-    ...meeting.materials,
-    email: formatEmail(meeting.materials.emailData, selected?.body, library.signature),
-  } : null
+  const materials = changed ? null : meeting?.materials
 
   function download() {
     try {
@@ -100,10 +97,8 @@ export default function App() {
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
       <div className="workspace">
-        <MeetingForm library={library} template={template} onTemplate={value => {
-          setTemplate(value)
-          setMessage('')
-        }} mode={mode} busy={busy} error={error} onMode={value => {
+        <MeetingForm template={template} setTemplate={setTemplate} include={include} setInclude={setInclude}
+          mode={mode} busy={busy} error={error} onMode={value => {
           setMode(value)
           setError('')
         }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>

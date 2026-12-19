@@ -23,8 +23,8 @@ Use Node.js 22.12+ ou 24+. Inicie com `npm run dev`. O servidor Node do Vite ate
 
 Teste sem chave ou chamadas externas com `node --test api/generate.test.js`.
 
-## Modelos de e-mail locais
+## E-mail modelo
 
-Crie um arquivo .txt por modelo em ~/.cenanotes/modelos/ e recarregue a página. O nome do arquivo aparece no seletor. Use {{assunto}}, {{destinatarios}}, {{contexto}}, {{atividades}}, {{pendencias}}, {{proxima}}, {{gravacao}} e {{assinatura}}. A assinatura vem de ~/.cenanotes/assinatura.txt. No modo local, use as linhas “Destinatários:” e “Data:” para personalizar a abertura.
+Cole um exemplo anonimizado e clique em **Salvar modelo** para guardá-lo no localStorage deste perfil e endereço do navegador. **Apagar modelo** remove o exemplo salvo. Qualquer pessoa com acesso ao perfil pode lê-lo.
 
-O navegador recebe os modelos do servidor local. A troca de modelo atualiza o e-mail e o ZIP sem enviar o modelo ao Gemini. O modo Gemini continua enviando os campos da reunião ao Google. Revise antes de compartilhar.
+Em Gemini, marque a opção de envio para usar o texto atual como referência de estilo. Ao gerar, o servidor encaminha o exemplo ao Google junto com as notas. Salvar o modelo não envia dados. O modo local não usa o exemplo. Revise a mensagem antes de compartilhar.

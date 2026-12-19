@@ -1,6 +1,24 @@
+import { useState } from 'react'
 import { ArrowRight, NotebookPen, FileInput, Building2 } from 'lucide-react'
 
-export default function MeetingForm({ library, template, onTemplate, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
+export default function MeetingForm({ template, setTemplate, include, setInclude, mode, onMode, busy, error, form, setForm, onGenerate, onExample }) {
+
+  const [notice, setNotice] = useState('')
+
+  function storeTemplate(remove) {
+    try {
+      if (remove) {
+        localStorage.removeItem('cenanotes.emailTemplate')
+        setTemplate('')
+        setInclude(false)
+      } else {
+        localStorage.setItem('cenanotes.emailTemplate', template)
+      }
+      setNotice(remove ? 'Modelo apagado.' : 'Modelo salvo neste navegador.')
+    } catch {
+      setNotice('Não foi possível alterar o armazenamento deste navegador.')
+    }
+  }
 
   function update(event) {
     const { name, value } = event.target
@@ -23,29 +41,37 @@ export default function MeetingForm({ library, template, onTemplate, mode, onMod
         <input name="type" value={form.type} onChange={update} placeholder="Ex.: Treinamento"/>
       </label>
     </div>
-    <label className="template">Modelo de e-mail
-      <select value={template} onChange={event => onTemplate(event.target.value)}>
-        <option value="">Padrão</option>
-        {library.templates.map(item => <option key={item.name} value={item.name}>{item.name} · privado</option>)}
-      </select>
-    </label>
-    {library.unavailable && <small>Modelos privados indisponíveis. Use o servidor local.</small>}
     <div className="row">
       <label htmlFor="notes">Notas da reunião</label>
       <button type="button" className="example" onClick={onExample}><FileInput size={15}/> Usar exemplo</button>
     </div>
     <textarea id="notes" name="notes" value={form.notes} onChange={update}
       placeholder={'Cole ou digite suas anotações aqui…\n\nObjetivo: …\nPendência: …\nPróximo passo: …'}/>
+    <div className="template">
+      <label htmlFor="email-template">E-mail modelo (opcional)</label>
+      <textarea id="email-template" value={template} maxLength={12000}
+        placeholder="Cole um e-mail de exemplo sem dados pessoais. O Gemini poderá seguir o tom e a estrutura."
+        onChange={event => { setTemplate(event.target.value); setNotice('') }}/>
+      <div className="buttons">
+        <button type="button" className="action" disabled={!template.trim()} onClick={() => storeTemplate(false)}>Salvar modelo</button>
+        <button type="button" className="example" onClick={() => storeTemplate(true)}>Apagar modelo</button>
+      </div>
+      <small role="status">{notice || 'O modelo salvo fica disponível para quem usa este perfil do navegador.'}</small>
+    </div>
     <div className="tabs modes" role="group" aria-label="Modo de geração">
       <button type="button" aria-pressed={mode === 'local'} onClick={() => onMode('local')}>Local</button>
       <button type="button" aria-pressed={mode === 'gemini'} onClick={() => onMode('gemini')}>Gemini</button>
     </div>
+    {mode === 'gemini' && template.trim() && <label className="share-template">
+      <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)}/>
+      Enviar também o e-mail modelo ao Gemini ao gerar
+    </label>}
     {mode === 'local' ?
       <small>Use uma linha por tarefa com “Pendência:” ou “Tarefa [nome]:”.</small> :
       <small>Ao gerar, cliente, tipo e notas serão enviados ao Google. No plano gratuito, use apenas dados fictícios ou anonimizados, sem informações confidenciais.</small>}
     <button className="generate" disabled={!form.notes.trim()}>{busy ? 'Gerando materiais…' : 'Gerar Materiais'} <ArrowRight size={19}/></button>
     </fieldset>
     {error && <p role="alert">{error}</p>}
-    <small>Nada é salvo automaticamente. Ao recarregar, os dados da tela serão perdidos.</small>
+    <small>As notas e os resultados são descartados ao recarregar.</small>
   </form>
 }

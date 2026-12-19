@@ -18,7 +18,7 @@ test('adapta o JSON ao checklist e omite decisões ausentes', async () => {
   assert.ok(result.email.includes('Olá, Ana e Rui!'))
   assert.ok(result.email.includes('Do cliente:\n- Ana: Revisar'))
   assert.ok(!result.email.includes('https://'))
-  assert.equal(result.emailData.context, 'Segue o resumo da nossa call')
+  assert.ok(!result.email.includes('Segue o resumo Segue'))
   assert.ok(result.email.includes('Próxima call: sexta'))
 })
 
@@ -35,4 +35,12 @@ test('avisa sobre cota sem repetir a requisição nem repassar detalhes privados
   assert.equal(calls, 1)
   assert.equal(status, 429)
   assert.doesNotMatch(message, /private/)
+})
+
+test('usa o e-mail gerado quando há referência de estilo', async () => {
+  const email = 'Assunto: Plano\n\nCombinados da semana'
+  const data = { email, subject: 'Plano', summary: ['Revisão'], decisions: [], tasks: [] }
+  const [, result] = await generate({ ...form, emailTemplate: 'Exemplo' }, 'test', mock(data))
+  assert.equal(result.email, email)
+  assert.equal(result.emailTemplate, undefined)
 })
