@@ -17,16 +17,28 @@ export default function App() {
   const [done, setDone] = useState([])
   const [tab, setTab] = useState('Resumo')
   const [message, setMessage] = useState('')
-  const changed = meeting && Object.keys(form).some(key => form[key] !== meeting.form[key])
+  const [mode, setMode] = useState('local')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const changed = meeting && (mode !== meeting.mode || Object.keys(form).some(key => form[key] !== meeting.form[key]))
 
-  function generate() {
-    if (!meeting || changed) {
-      const materials = generateMaterials(form)
-      setMeeting({ form, materials })
+  async function generate() {
+    if (busy) return
+    setTab('Resumo')
+    if (meeting && !changed) return
+    setBusy(true)
+    setError('')
+    try {
+      const materials = await generateMaterials(form, mode)
+      setMeeting({ form, materials, mode })
       setDone(materials.tasks.map(() => false))
       setMessage('')
+    } catch (err) {
+      setError(err instanceof TypeError || err instanceof SyntaxError ?
+        'Servidor indisponível. Confira se o CenaNotes está rodando com npm run dev.' : err.message)
+    } finally {
+      setBusy(false)
     }
-    setTab('Resumo')
   }
 
   function toggle(index) {
@@ -47,6 +59,8 @@ export default function App() {
     dialog.current.close()
     setForm(useExample ? example : blank)
     setMeeting(null)
+    setMode('local')
+    setError('')
     setDone([])
     setMessage('')
     setTab('Resumo')
@@ -72,23 +86,26 @@ export default function App() {
     </dialog>
     <header><div className="wrap row">
       <strong className="brand"><img src="/favicon.svg" width="38" alt="" />CenaNotes</strong>
-      <span className="local"><ShieldCheck size={16}/> Processamento local</span>
+      <span className="local">{mode === 'local' ? <><ShieldCheck size={16}/> Processamento local</> : 'Gemini · Google'}</span>
     </div></header>
     <main className="wrap">
       <div className="row heading">
         <h1>Assistente de reuniões</h1>
-        <button className="action" onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
+        <button className="action" disabled={busy} onClick={() => confirmChange(false)}><Plus size={17}/>Nova reunião</button>
       </div>
       <p>Transforme suas anotações em um resumo, um checklist e um e-mail de follow-up.</p>
       <div className="workspace">
-        <MeetingForm form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
-        <ResultTabs materials={meeting?.materials} done={done} onToggle={toggle}
+        <MeetingForm mode={mode} busy={busy} error={error} onMode={value => {
+          setMode(value)
+          setError('')
+        }} form={form} setForm={setForm} onGenerate={generate} onExample={() => confirmChange(true)}/>
+        <ResultTabs materials={changed ? null : meeting?.materials} done={done} onToggle={toggle}
           tab={tab} onSelect={setTab}>
-          {meeting && <div className="export">
-            <button className="action primary" disabled={changed} onClick={download}>
+          {meeting && !changed && <div className="export">
+            <button className="action primary" onClick={download}>
               <FolderDown size={17}/>Baixar ZIP
             </button>
-            <small role="status">{changed ? 'Gere os materiais novamente para baixar as alterações.' :
+            <small role="status">{
               message || 'O ZIP contém o resumo, o checklist e o e-mail.'}</small>
           </div>}
         </ResultTabs>

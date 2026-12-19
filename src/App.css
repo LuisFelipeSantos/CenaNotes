@@ -72,3 +72,7 @@ dialog::backdrop { background: #102a2366 }
 dialog p { margin: 14px 0 24px; font-size: 15px }
 dialog .buttons { justify-content: flex-end }
 .export .action:disabled { opacity: .55 }
+.meeting-fields { min-width: 0; margin: 0; border: 0; padding: 0 }
+.modes { margin: 10px 0 }
+.modes button[aria-pressed=true] { color: white; background: var(--green) }
+.card [role=alert] { color: #992e25; margin-top: 12px; font-size: 14px }

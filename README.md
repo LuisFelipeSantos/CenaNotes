@@ -11,3 +11,14 @@ Sem salvamento automático ou histórico no navegador. Ao recarregar, os dados d
 Verificação com `npm run lint` e `npm run build`.
 
 Para agrupar tarefas no e-mail, inicie cada linha com “Tarefa [nome]:” ou “Tarefa [equipe]:”. Use “Próxima reunião:” para a agenda e “Gravação:” para o link. O exemplo é fictício.
+
+## Gemini opcional em localhost
+
+Use Node.js 22.12+ ou 24+. Inicie com `npm run dev`. O servidor Node do Vite atende a rota local `/api/generate`. Publicar apenas a pasta dist não instala esse backend.
+
+1. No [Google AI Studio](https://aistudio.google.com/apikey), crie uma chave para um projeto **Free Tier** sem faturamento vinculado. O app não verifica o plano do Google. Usar uma chave paga pode gerar cobranças.
+2. Fora do repositório, crie a pasta `.cenanotes` no diretório do usuário e o arquivo `gemini.env` dentro dela. No Windows, abra `%USERPROFILE%\.cenanotes\gemini.env`. Preencha uma linha com `GEMINI_API_KEY=` seguida da chave. Nunca use o prefixo VITE_ nem compartilhe o arquivo.
+3. Escolha **Gemini** e clique em **Gerar Materiais**. O servidor lê a chave a cada solicitação e usa Gemini 3.1 Flash-Lite. Ao atingir a cota, aguarde ou selecione Local. Não há troca automática de modelo.
+4. Cliente, tipo e notas são enviados ao Google apenas no modo Gemini. Use o exemplo fictício. Não envie dados pessoais, sensíveis ou confidenciais aos [serviços gratuitos](https://ai.google.dev/gemini-api/terms). Revise a resposta antes de usar.
+
+Teste sem chave ou chamadas externas com `node --test api/generate.test.js`.
